@@ -68,6 +68,22 @@ export const labelOf = <T extends string>(list: { value: T; label: string }[], v
 /** Status tones. Every pill also shows its text label, so colour is never the only signal. */
 export type Tone = 'blue' | 'violet' | 'aqua' | 'green' | 'red' | 'orange' | 'grey';
 
+/** What each recruitment stage means, shown under the stage heading on the Pipeline page. */
+export const STATUS_HELP: Record<ApplicationStatus, string> = {
+  NEW: 'The candidate has just applied (for example through the Google Form). Nobody has looked at the application yet.',
+  UNDER_REVIEW: 'HR is going through the profile, resume and documents.',
+  SHORTLISTED: 'The profile looks good. Waiting for an interview to be scheduled.',
+  INTERVIEW_SCHEDULED: 'An interview is fixed for a date and time and has not happened yet.',
+  INTERVIEW_COMPLETED: 'The interview is done. Waiting for the decision.',
+  SELECTED: 'Chosen for the job. Waiting for the joining date.',
+  JOINED: 'The candidate has joined the company.',
+  NOT_JOINED: 'Was selected but did not come to join.',
+  ON_HOLD: 'The decision is paused for now. The candidate is neither selected nor rejected.',
+  REJECTED: 'We decided not to take this candidate.',
+  NOT_INTERESTED: 'The candidate told us they do not want the job. This is their decision; Rejected is ours.',
+  EXITED: 'Joined earlier and has now left the company (resigned). Only a joined candidate can be moved here.',
+};
+
 export const applicationTone: Record<ApplicationStatus, Tone> = {
   NEW: 'blue',
   UNDER_REVIEW: 'violet',
