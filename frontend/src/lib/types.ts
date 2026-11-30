@@ -10,6 +10,7 @@ export type ApplicationStatus =
   | 'NOT_JOINED'
   | 'ON_HOLD'
   | 'REJECTED'
+  | 'NOT_INTERESTED'
   | 'EXITED';
 export type Recommendation = 'STRONGLY_RECOMMEND' | 'RECOMMEND' | 'NEUTRAL' | 'NOT_RECOMMENDED';
 export type ArchiveScope = 'ACTIVE' | 'ARCHIVED' | 'ALL';

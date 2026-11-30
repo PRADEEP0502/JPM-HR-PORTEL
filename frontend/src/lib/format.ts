@@ -11,6 +11,7 @@ export const APPLICATION_STATUSES: { value: ApplicationStatus; label: string }[]
   { value: 'NOT_JOINED', label: 'Not Joined' },
   { value: 'ON_HOLD', label: 'On Hold' },
   { value: 'REJECTED', label: 'Rejected' },
+  { value: 'NOT_INTERESTED', label: 'Not Interested' },
   { value: 'EXITED', label: 'Exit' },
 ];
 
@@ -76,6 +77,7 @@ export const applicationTone: Record<ApplicationStatus, Tone> = {
   SELECTED: 'green',
   JOINED: 'green',
   NOT_JOINED: 'red',
+  NOT_INTERESTED: 'grey',
   EXITED: 'grey',
   ON_HOLD: 'orange',
   REJECTED: 'red',

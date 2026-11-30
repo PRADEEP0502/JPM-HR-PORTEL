@@ -12,6 +12,8 @@ public final class CandidateEnums {
         NEW("Applied"), UNDER_REVIEW("Under Review"), SHORTLISTED("Shortlisted"),
         INTERVIEW_SCHEDULED("Interview Scheduled"), INTERVIEW_COMPLETED("Interview Completed"),
         SELECTED("Selected"), JOINED("Joined"), NOT_JOINED("Not Joined"), ON_HOLD("On Hold"), REJECTED("Rejected"),
+        // the candidate told us they are not interested (their decision, unlike Rejected which is ours)
+        NOT_INTERESTED("Not Interested"),
         // an employee who joined and has since left (resigned); only reachable from JOINED
         EXITED("Exit");
 
@@ -23,7 +25,8 @@ public final class CandidateEnums {
 
         /** Statuses where no final hiring decision (selected, rejected, joined, not joined) has been made yet. */
         public boolean isPending() {
-            return this != SELECTED && this != REJECTED && this != JOINED && this != NOT_JOINED && this != EXITED;
+            return this != SELECTED && this != REJECTED && this != JOINED && this != NOT_JOINED && this != EXITED
+                    && this != NOT_INTERESTED;
         }
     }
 
