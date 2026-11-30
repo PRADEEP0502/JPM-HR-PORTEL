@@ -9,7 +9,7 @@ public final class CandidateEnums {
 
     public enum ApplicationStatus {
         // NEW is shown as "Applied"; the stored value stays NEW so existing records need no migration.
-        NEW("Applied"), UNDER_REVIEW("Under Review"), SHORTLISTED("Shortlisted"),
+        NEW("Applied"), UNDER_REVIEW("Phone Review"), SHORTLISTED("Shortlisted"),
         INTERVIEW_SCHEDULED("Interview Scheduled"), INTERVIEW_COMPLETED("Interview Completed"),
         SELECTED("Selected"), JOINED("Joined"), NOT_JOINED("Not Joined"), ON_HOLD("On Hold"), REJECTED("Rejected"),
         // the candidate told us they are not interested (their decision, unlike Rejected which is ours)

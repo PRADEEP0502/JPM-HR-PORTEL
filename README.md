@@ -43,7 +43,7 @@ More guides: **[Deployment (free start → production)](docs/DEPLOYMENT.md)** ·
 - **Profile Match Rating (1–10)** — HR-only assessment with guideline bands (1–2 Not Suitable · 3–4 Low · 5–6
   Average · 7–8 Good · 9–10 Excellent), an internal note and full history. Never shown to candidates and never used
   to reject anyone automatically.
-- **Recruitment statuses** — Applied, Under Review, Shortlisted, Interview Scheduled, Interview Completed, Selected,
+- **Recruitment statuses** — Applied, Phone Review, Shortlisted, Interview Scheduled, Interview Completed, Selected,
   Rejected, On Hold, Joined. Every change records who, when and an optional note.
 - **Pipeline board** — active candidates per status; moving a card uses the same audited status update.
 - **Interviews** — scheduling with clash detection, rescheduling, completion, cancellation; link an interview to an

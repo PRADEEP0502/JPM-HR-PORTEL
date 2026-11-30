@@ -2,7 +2,7 @@ import type { ApplicationStatus, ExperienceBucket, InterviewMode, InterviewStatu
 
 export const APPLICATION_STATUSES: { value: ApplicationStatus; label: string }[] = [
   { value: 'NEW', label: 'Applied' },
-  { value: 'UNDER_REVIEW', label: 'Under Review' },
+  { value: 'UNDER_REVIEW', label: 'Phone Review' },
   { value: 'SHORTLISTED', label: 'Shortlisted' },
   { value: 'INTERVIEW_SCHEDULED', label: 'Interview Scheduled' },
   { value: 'INTERVIEW_COMPLETED', label: 'Interview Completed' },
@@ -71,7 +71,7 @@ export type Tone = 'blue' | 'violet' | 'aqua' | 'green' | 'red' | 'orange' | 'gr
 /** What each recruitment stage means, shown under the stage heading on the Pipeline page. */
 export const STATUS_HELP: Record<ApplicationStatus, string> = {
   NEW: 'The candidate has just applied (for example through the Google Form). Nobody has looked at the application yet.',
-  UNDER_REVIEW: 'HR is going through the profile, resume and documents.',
+  UNDER_REVIEW: 'HR is checking the profile and resume and talking to the candidate on the phone.',
   SHORTLISTED: 'The profile looks good. Waiting for an interview to be scheduled.',
   INTERVIEW_SCHEDULED: 'An interview is fixed for a date and time and has not happened yet.',
   INTERVIEW_COMPLETED: 'The interview is done. Waiting for the decision.',
