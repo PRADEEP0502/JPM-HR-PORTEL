@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { BadgeCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   APPLICATION_STATUSES,
@@ -46,6 +47,14 @@ export const InterviewPill = ({ status }: { status: InterviewStatus }) => (
 
 export const VerificationPill = ({ status }: { status: VerificationStatus }) =>
   status === 'VERIFIED' ? <Pill tone="green">Verified</Pill> : <Pill tone="orange">Pending verification</Pill>;
+
+/** Small icon beside a candidate's name once HR has marked the documents Verified (nothing is shown while pending). */
+export const VerifiedBadge = ({ status }: { status: VerificationStatus }) =>
+  status === 'VERIFIED' ? (
+    <BadgeCheck size={14} className="shrink-0 text-info" aria-label="Documents verified">
+      <title>Documents verified</title>
+    </BadgeCheck>
+  ) : null;
 
 export const DemoTag = () => (
   <span
