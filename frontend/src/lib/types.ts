@@ -96,7 +96,7 @@ export interface CandidateListItem {
 }
 
 export type AadhaarResult = 'VERIFIED' | 'MISMATCH';
-export type AadhaarMethod = 'ORIGINAL_SEEN' | 'COPY_CHECKED' | 'DIGILOCKER' | 'QR_SCANNED';
+export type AadhaarMethod = 'ORIGINAL_SEEN' | 'COPY_CHECKED' | 'DIGILOCKER' | 'QR_SCANNED' | 'E_AADHAAR_SIGNED';
 
 /** HR's manual Aadhaar check. */
 export interface AadhaarCheck {
@@ -107,6 +107,8 @@ export interface AadhaarCheck {
   note: string | null;
   verifiedBy: string;
   verifiedAt: string;
+  otpSentTo: string | null;
+  otpConfirmedAt: string | null;
 }
 
 export interface DocumentInfo {

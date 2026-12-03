@@ -2,6 +2,7 @@ package com.jpm.hrms.candidate;
 
 import com.jpm.hrms.audit.AuditService;
 import com.jpm.hrms.common.ApiException;
+import com.jpm.hrms.candidate.CandidateDtos.AadhaarOtpConfirmRequest;
 import com.jpm.hrms.candidate.CandidateDtos.AadhaarVerifyRequest;
 import com.jpm.hrms.candidate.CandidateDtos.ArchiveRequest;
 import com.jpm.hrms.candidate.CandidateDtos.CandidateDetail;
@@ -187,6 +188,28 @@ public class CandidateController {
     @PutMapping("/candidates/{id}/aadhaar-verification")
     public CandidateDetail verifyAadhaar(@PathVariable Long id, @Valid @RequestBody AadhaarVerifyRequest req, Authentication auth) {
         return service.verifyAadhaar(id, req, auth.getName());
+    }
+
+    /** The PDF is checked in memory and not stored. */
+    @PostMapping(value = "/candidates/{id}/aadhaar-verification/e-aadhaar", consumes = "multipart/form-data")
+    public CandidateDetail verifyEAadhaar(@PathVariable Long id,
+                                          @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+                                          @RequestParam(value = "password", defaultValue = "") String password,
+                                          @RequestParam("consent") boolean consent,
+                                          Authentication auth) throws java.io.IOException {
+        if (!consent) throw ApiException.badRequest("The candidate's consent is required");
+        if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024) throw ApiException.badRequest("Upload the e-Aadhaar PDF (up to 5 MB)");
+        return service.verifyEAadhaar(id, file.getBytes(), password, auth.getName());
+    }
+
+    @PostMapping("/candidates/{id}/aadhaar-otp")
+    public AadhaarOtpService.OtpSent sendAadhaarOtp(@PathVariable Long id) {
+        return service.sendAadhaarOtp(id);
+    }
+
+    @PostMapping("/candidates/{id}/aadhaar-otp/confirm")
+    public AadhaarOtpService.Confirmation confirmAadhaarOtp(@PathVariable Long id, @Valid @RequestBody AadhaarOtpConfirmRequest req) {
+        return service.confirmAadhaarOtp(id, req.code());
     }
 
     @DeleteMapping("/candidates/{id}/aadhaar-verification")

@@ -22,7 +22,9 @@ public class AadhaarVerification {
         ORIGINAL_SEEN("Original card checked in person"),
         COPY_CHECKED("Uploaded copy checked"),
         DIGILOCKER("DigiLocker / e-Aadhaar checked"),
-        QR_SCANNED("QR code scanned");
+        QR_SCANNED("QR code scanned"),
+        /** Set only by the server after checking an uploaded e-Aadhaar PDF. */
+        E_AADHAAR_SIGNED("e-Aadhaar PDF: UIDAI signature, name and date of birth checked");
 
         public final String label;
 
@@ -38,6 +40,9 @@ public class AadhaarVerification {
     private String note;
     private String verifiedBy;
     private Instant verifiedAt;
+    /** When the candidate confirmed with the portal's emailed code; null when no code was used. */
+    private Instant otpConfirmedAt;
+    private String otpSentTo;
 
     public AadhaarVerification() {
     }
@@ -51,6 +56,13 @@ public class AadhaarVerification {
         this.verifiedAt = verifiedAt;
     }
 
+    public void setOtpConfirmation(String sentTo, Instant confirmedAt) {
+        this.otpSentTo = sentTo;
+        this.otpConfirmedAt = confirmedAt;
+    }
+
+    public Instant getOtpConfirmedAt() { return otpConfirmedAt; }
+    public String getOtpSentTo() { return otpSentTo; }
     public Result getResult() { return result; }
     public Method getMethod() { return method; }
     public String getLast4() { return last4; }

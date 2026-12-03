@@ -80,13 +80,18 @@ public class CandidateService {
     private final RatingChangeRepository ratingHistory;
     private final AuditLogRepository auditLogs;
     private final AuditService audit;
+    private final AadhaarOtpService otp;
+    private final EAadhaarVerifier eAadhaar;
     private final Clock clock;
     private final ZoneId zone;
 
     public CandidateService(CandidateRepository repo, DepartmentRepository departments, DepartmentDirectory depts,
                             CandidateDocumentRepository documents, InterviewRepository interviews, HrRemarkRepository remarks,
                             StatusChangeRepository statusHistory, RatingChangeRepository ratingHistory,
-                            AuditLogRepository auditLogs, AuditService audit, HomeDistanceService homes, Clock clock, ZoneId businessZone) {
+                            AuditLogRepository auditLogs, AuditService audit, HomeDistanceService homes, Clock clock, ZoneId businessZone,
+                            AadhaarOtpService otp, EAadhaarVerifier eAadhaar) {
+        this.otp = otp;
+        this.eAadhaar = eAadhaar;
         this.homes = homes;
         this.clock = clock;
         this.zone = businessZone;
@@ -393,6 +398,9 @@ public class CandidateService {
      * and what they found. Recording again replaces the earlier check; every change is in the activity log.
      */
     public CandidateDetail verifyAadhaar(Long id, AadhaarVerifyRequest req, String actor) {
+        if (req.method() == AadhaarVerification.Method.E_AADHAAR_SIGNED) {
+            throw ApiException.badRequest("Upload the e-Aadhaar PDF to use this method");
+        }
         Candidate c = get(id);
         String last4 = trim(req.last4());
         String note = trim(req.note());
@@ -400,13 +408,53 @@ public class CandidateService {
             throw ApiException.badRequest("Write what did not match");
         }
         boolean again = c.getAadhaarVerification() != null;
-        c.setAadhaarVerification(new AadhaarVerification(req.result(), req.method(), last4, note, actor, Instant.now()));
+        AadhaarVerification previous = c.getAadhaarVerification();
+        AadhaarVerification check = new AadhaarVerification(req.result(), req.method(), last4, note, actor, Instant.now());
+        // Only a code confirmed on the server counts; updating a check keeps an earlier confirmation.
+        AadhaarOtpService.Confirmation confirmation = otp.take(id);
+        if (confirmation != null) {
+            check.setOtpConfirmation(confirmation.sentTo(), confirmation.confirmedAt());
+        } else if (previous != null) {
+            check.setOtpConfirmation(previous.getOtpSentTo(), previous.getOtpConfirmedAt());
+        }
+        c.setAadhaarVerification(check);
         repo.save(c);
         audit.record(req.result() == AadhaarVerification.Result.VERIFIED ? "AADHAAR_VERIFIED" : "AADHAAR_MISMATCH", "CANDIDATE", c.getId(),
                 (again ? "Aadhaar check updated: " : "Aadhaar check: ") + req.result().label.toLowerCase()
                         + " (" + req.method().label + (last4 == null ? "" : ", ending " + last4) + ")"
-                        + (note == null ? "" : " - " + note));
+                        + (note == null ? "" : " - " + note)
+                        + (confirmation == null ? "" : " - candidate confirmed by emailed code"));
         return detail(id);
+    }
+
+    /** Marks Aadhaar verified when the uploaded e-Aadhaar PDF passes every check; otherwise nothing changes. */
+    public CandidateDetail verifyEAadhaar(Long id, byte[] pdf, String password, String actor) {
+        Candidate c = get(id);
+        EAadhaarVerifier.Result result = eAadhaar.verify(pdf, password, c.getFullName(), c.getDateOfBirth());
+        AadhaarVerification previous = c.getAadhaarVerification();
+        AadhaarVerification check = new AadhaarVerification(AadhaarVerification.Result.VERIFIED,
+                AadhaarVerification.Method.E_AADHAAR_SIGNED, result.last4(), null, actor, Instant.now());
+        if (previous != null) check.setOtpConfirmation(previous.getOtpSentTo(), previous.getOtpConfirmedAt());
+        c.setAadhaarVerification(check);
+        repo.save(c);
+        audit.record("AADHAAR_VERIFIED", "CANDIDATE", c.getId(), "Aadhaar verified from a UIDAI signed e-Aadhaar PDF"
+                + (result.last4() == null ? "" : ", ending " + result.last4()));
+        return detail(id);
+    }
+
+    /** Emails the candidate a one-time code to confirm they agree to the Aadhaar check. */
+    public AadhaarOtpService.OtpSent sendAadhaarOtp(Long id) {
+        Candidate c = get(id);
+        AadhaarOtpService.OtpSent sent = otp.send(c);
+        audit.record("AADHAAR_OTP_SENT", "CANDIDATE", c.getId(), "Confirmation code for the Aadhaar check emailed to the candidate");
+        return sent;
+    }
+
+    public AadhaarOtpService.Confirmation confirmAadhaarOtp(Long id, String code) {
+        Candidate c = get(id);
+        AadhaarOtpService.Confirmation confirmation = otp.confirm(c.getId(), code);
+        audit.record("AADHAAR_OTP_CONFIRMED", "CANDIDATE", c.getId(), "Candidate confirmed the Aadhaar check with the emailed code");
+        return confirmation;
     }
 
     /** Removes a recorded Aadhaar check (e.g. recorded on the wrong candidate). */
