@@ -8,6 +8,9 @@ import { fmtDateTime, fmtRelative } from '../../lib/format';
 import type { AadhaarCheck, AadhaarMethod, AadhaarResult, CandidateDetail, DocumentInfo } from '../../lib/types';
 import { Modal } from '../ui/Modal';
 import { Spinner } from '../ui/States';
+import { AadhaarOtpStep } from './AadhaarOtpStep';
+import { AadhaarUidaiGuide } from './AadhaarUidaiGuide';
+import { EAadhaarUpload } from './EAadhaarUpload';
 
 const METHODS: { value: AadhaarMethod; label: string; hint: string }[] = [
   { value: 'ORIGINAL_SEEN', label: 'Original card checked in person', hint: 'The candidate showed the physical Aadhaar card' },
@@ -114,6 +117,14 @@ export function AadhaarPanel({ candidate, onChanged, onViewCopy }: {
                 {fmtDateTime(check.verifiedAt)} <span className="text-ink-3">· {fmtRelative(check.verifiedAt)}</span>
               </dd>
             </div>
+            {check.otpConfirmedAt && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-xs text-ink-3">Candidate confirmed</dt>
+                <dd className="text-right text-ink">
+                  Email code to {check.otpSentTo} · {fmtDateTime(check.otpConfirmedAt)}
+                </dd>
+              </div>
+            )}
             {check.note && <p className="whitespace-pre-wrap break-words rounded-lg bg-canvas/40 px-3 py-2 text-ink-2">{check.note}</p>}
           </dl>
           <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -179,7 +190,7 @@ function AadhaarVerifyModal({ open, candidateId, name, current, hasCopy, onClose
   useEffect(() => {
     if (!open) return;
     setResult(current?.result ?? 'VERIFIED');
-    setMethod(current?.method ?? (hasCopy ? 'COPY_CHECKED' : 'ORIGINAL_SEEN'));
+    setMethod(current?.method === 'E_AADHAAR_SIGNED' ? 'DIGILOCKER' : (current?.method ?? (hasCopy ? 'COPY_CHECKED' : 'ORIGINAL_SEEN')));
     setLast4(current?.last4 ?? '');
     setNote(current?.note ?? '');
     setError(null);
@@ -223,6 +234,10 @@ function AadhaarVerifyModal({ open, candidateId, name, current, hasCopy, onClose
       }
     >
       <div className="space-y-5">
+        <AadhaarUidaiGuide />
+
+        <EAadhaarUpload key={String(open)} candidateId={candidateId} onVerified={onSaved} />
+
         <fieldset>
           <legend className="label">Result</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -288,6 +303,8 @@ function AadhaarVerifyModal({ open, candidateId, name, current, hasCopy, onClose
             placeholder={result === 'MISMATCH' ? 'e.g. Date of birth on the card is 12-03-1997, the application says 1998' : 'e.g. Name and photo match, address updated'}
           />
         </label>
+
+        <AadhaarOtpStep key={String(open)} candidateId={candidateId} />
 
         {error && <p className="text-sm text-bad">{error}</p>}
       </div>

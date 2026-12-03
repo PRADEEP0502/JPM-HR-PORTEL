@@ -86,6 +86,18 @@
             <version>${poi.version}</version>
         </dependency>
 
+        <!-- e-Aadhaar PDF reading and digital signature checking -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.5</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>1.81</version>
+        </dependency>
+
         <!-- Email (SMTP: Gmail / Microsoft 365 / any approved provider) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

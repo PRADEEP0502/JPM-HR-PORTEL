@@ -105,10 +105,11 @@ public final class CandidateDtos {
 
     /** HR's manual Aadhaar check as shown on the profile; null when nobody has checked it yet. */
     public record AadhaarCheck(AadhaarVerification.Result result, AadhaarVerification.Method method, String methodLabel,
-                               String last4, String note, String verifiedBy, Instant verifiedAt) {
+                               String last4, String note, String verifiedBy, Instant verifiedAt,
+                               String otpSentTo, Instant otpConfirmedAt) {
         public static AadhaarCheck from(AadhaarVerification v) {
             return v == null ? null : new AadhaarCheck(v.getResult(), v.getMethod(), v.getMethod().label, v.getLast4(),
-                    v.getNote(), v.getVerifiedBy(), v.getVerifiedAt());
+                    v.getNote(), v.getVerifiedBy(), v.getVerifiedAt(), v.getOtpSentTo(), v.getOtpConfirmedAt());
         }
     }
 
@@ -116,6 +117,9 @@ public final class CandidateDtos {
                                        @NotNull AadhaarVerification.Method method,
                                        @Pattern(regexp = "^[0-9]{4}$", message = "must be exactly the last 4 digits") String last4,
                                        @Size(max = 500) String note) {
+    }
+
+    public record AadhaarOtpConfirmRequest(@NotNull @Pattern(regexp = "^[0-9]{6}$", message = "must be the 6 digit code") String code) {
     }
 
     public record StatusChangeResponse(ApplicationStatus fromStatus, ApplicationStatus toStatus, String changedBy,
