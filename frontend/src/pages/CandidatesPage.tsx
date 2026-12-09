@@ -19,7 +19,7 @@ import {
   fmtKm,
 } from '../lib/format';
 import type { CandidateListItem, Page } from '../lib/types';
-import { ApplicationPill, DemoTag, InterviewPill, RatingPill, VerifiedBadge } from '../components/ui/Pill';
+import { ApplicationPill, DemoTag, InterviewPill, RatingPill, VerifiedBadge, DetailsCompleteBadge } from '../components/ui/Pill';
 import { AadhaarBadge } from '../components/candidate/AadhaarPanel';
 import { Pagination } from '../components/ui/Pagination';
 import { EmptyState, ErrorState, LoadingBlock, Spinner } from '../components/ui/States';
@@ -255,6 +255,7 @@ export default function CandidatesPage() {
                         <span className="font-mono">{c.candidateCode}</span>
                         <AadhaarBadge result={c.aadhaarResult} compact />
                         <VerifiedBadge status={c.verificationStatus} />
+                        <DetailsCompleteBadge complete={c.detailsComplete} />
                         {c.source === 'DEMO' && <DemoTag />}
                         {c.archived && <span className="rounded border border-line px-1 text-[10px] font-semibold uppercase">Archived</span>}
                         · {c.departmentName ?? 'Unassigned'}{c.position ? ` – ${c.position}` : ''}
@@ -320,6 +321,7 @@ export default function CandidatesPage() {
                           <Link to={`/candidates/${c.id}`} className="font-medium text-ink hover:underline">{c.fullName}</Link>
                           <AadhaarBadge result={c.aadhaarResult} compact />
                           <VerifiedBadge status={c.verificationStatus} />
+                          <DetailsCompleteBadge complete={c.detailsComplete} />
                         </span>
                         {c.verificationStatus === 'PENDING' && <span className="block text-[11px] text-warn">Verification pending</span>}
                       </td>

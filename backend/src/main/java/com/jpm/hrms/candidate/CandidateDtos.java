@@ -35,7 +35,9 @@ public final class CandidateDtos {
                                     ApplicationStatus applicationStatus, InterviewStatus interviewStatus,
                                     VerificationStatus verificationStatus, CandidateSource source,
                                     Integer profileRating, String ratingRemark, boolean archived,
-                                    AadhaarVerification.Result aadhaarResult, Double homeDistanceKm, Double homeRoadKm) {
+                                    AadhaarVerification.Result aadhaarResult, Double homeDistanceKm, Double homeRoadKm,
+                                    /* basic details all filled; null where the list does not work it out */
+                                    Boolean detailsComplete) {
         public static CandidateListItem from(Candidate c, DepartmentDirectory.Names depts) {
             return new CandidateListItem(c.getId(), c.getCandidateCode(), c.getFullName(), c.getMobile(), c.getEmail(),
                     depts.name(c) == null ? null : c.getDepartmentId(),
@@ -43,7 +45,14 @@ public final class CandidateDtos {
                     c.getQualification(), c.getExperienceYears(), c.getApplicationDate(), c.getJoiningDate(), c.getApplicationStatus(),
                     c.getInterviewStatus(), c.getVerificationStatus(), c.getSource(),
                     c.getProfileRating(), c.getRatingRemark(), c.isArchived(),
-                    c.getAadhaarVerification() == null ? null : c.getAadhaarVerification().getResult(), c.getHomeDistanceKm(), c.getHomeRoadKm());
+                    c.getAadhaarVerification() == null ? null : c.getAadhaarVerification().getResult(), c.getHomeDistanceKm(), c.getHomeRoadKm(), null);
+        }
+
+        public CandidateListItem withDetailsComplete(boolean complete) {
+            return new CandidateListItem(id, candidateCode, fullName, mobile, email, departmentId, departmentName, position,
+                    hiringSource, qualification, experienceYears, applicationDate, joiningDate, applicationStatus,
+                    interviewStatus, verificationStatus, source, profileRating, ratingRemark, archived, aadhaarResult,
+                    homeDistanceKm, homeRoadKm, complete);
         }
     }
 
@@ -100,7 +109,8 @@ public final class CandidateDtos {
             List<DocumentResponse> documents, List<InterviewResponse> interviews,
             List<RemarkResponse> remarks, List<ActivityResponse> activity,
             List<StatusChangeResponse> statusHistory, List<RatingChangeResponse> ratingHistory,
-            AadhaarCheck aadhaar) {
+            AadhaarCheck aadhaar,
+            List<String> missingDetails) {
     }
 
     /** HR's manual Aadhaar check as shown on the profile; null when nobody has checked it yet. */

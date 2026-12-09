@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck, ListChecks } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   APPLICATION_STATUSES,
@@ -55,6 +55,23 @@ export const VerifiedBadge = ({ status }: { status: VerificationStatus }) =>
       <title>Documents verified</title>
     </BadgeCheck>
   ) : null;
+
+/** Tick beside the name when the basic details are all filled. It says nothing about HR having checked them. */
+export const DetailsCompleteBadge = ({ complete }: { complete: boolean | null }) =>
+  complete ? (
+    <ListChecks size={14} className="shrink-0 text-good" aria-label="Details complete">
+      <title>Details complete (not yet a verification)</title>
+    </ListChecks>
+  ) : null;
+
+export const DetailsPill = ({ missing }: { missing: string[] }) =>
+  missing.length === 0 ? (
+    <Pill tone="green">Details complete</Pill>
+  ) : (
+    <span title={`Missing: ${missing.join(', ')}`}>
+      <Pill tone="grey">Missing: {missing.join(', ')}</Pill>
+    </span>
+  );
 
 export const DemoTag = () => (
   <span

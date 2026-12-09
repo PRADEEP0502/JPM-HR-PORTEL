@@ -93,6 +93,8 @@ export interface CandidateListItem {
   homeDistanceKm: number | null;
   /** Road km by car from home to the company; null until it has been looked up. */
   homeRoadKm: number | null;
+  /** Basic details all filled (not the same as verified); null outside the candidate list. */
+  detailsComplete: boolean | null;
 }
 
 export type AadhaarResult = 'VERIFIED' | 'MISMATCH';
@@ -239,6 +241,7 @@ export interface CandidateDetail {
   statusHistory: StatusChange[];
   ratingHistory: RatingChange[];
   aadhaar: AadhaarCheck | null;
+  missingDetails: string[];
 }
 
 export interface StatusChange {
