@@ -38,7 +38,9 @@ if (Test-Path $current) {
     Copy-Item -Force $current (Join-Path $Dir 'app.prev.jar')
     if (Test-Path (Join-Path $Dir 'version.txt')) { Copy-Item -Force (Join-Path $Dir 'version.txt') (Join-Path $Dir 'version.prev.txt') }
 }
-Move-Item -Force $new $current
+# Move-Item -Force can refuse to overwrite an existing file on Windows PowerShell 5.1, so remove the old one first
+if (Test-Path $current) { Remove-Item -Force $current }
+Move-Item $new $current
 Set-Content -Encoding ascii (Join-Path $Dir 'version.txt') $version
 Write-Host "Installed version $($version.Substring(0, [Math]::Min(7, $version.Length)))."
 

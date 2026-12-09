@@ -200,7 +200,7 @@ export default function CandidateProfilePage() {
                 <ApplicationPill status={c.applicationStatus} />
                 <InterviewPill status={c.interviewStatus} />
                 <VerificationPill status={c.verificationStatus} />
-                <DetailsPill missing={c.missingDetails} />
+                {c.missingDetails && <DetailsPill missing={c.missingDetails} />}
                 <AadhaarBadge result={c.aadhaar?.result} />
                 <RatingPill rating={c.profileRating} />
                 {c.joiningDate && (
