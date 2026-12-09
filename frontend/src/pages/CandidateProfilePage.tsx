@@ -37,7 +37,7 @@ import { useToast } from '../lib/toast';
 import { INTERVIEW_MODES, RECOMMENDATIONS, fmtBytes, fmtDate, fmtDateTime, fmtAge, fmtAmounts, fmtExperience, fmtKm, fmtRelative, labelOf } from '../lib/format';
 import type { CandidateDetail, DocType, DocumentInfo, Interview } from '../lib/types';
 import { Avatar } from '../components/ui/Misc';
-import { ApplicationPill, DemoTag, InterviewPill, RatingPill, VerificationPill } from '../components/ui/Pill';
+import { ApplicationPill, DemoTag, InterviewPill, RatingPill, VerificationPill, DetailsPill } from '../components/ui/Pill';
 import { ErrorState, LoadingBlock, Spinner } from '../components/ui/States';
 import { DocumentViewer, type ViewTarget } from '../components/modals/DocumentViewer';
 import { ArchiveModal, EditCandidateModal, JoiningDateModal, RatingModal, StatusModal, useInvalidateCandidates, type JoiningDateTarget, type RatingTarget, type StatusTarget } from '../components/modals/CandidateModals';
@@ -200,6 +200,7 @@ export default function CandidateProfilePage() {
                 <ApplicationPill status={c.applicationStatus} />
                 <InterviewPill status={c.interviewStatus} />
                 <VerificationPill status={c.verificationStatus} />
+                <DetailsPill missing={c.missingDetails} />
                 <AadhaarBadge result={c.aadhaar?.result} />
                 <RatingPill rating={c.profileRating} />
                 {c.joiningDate && (

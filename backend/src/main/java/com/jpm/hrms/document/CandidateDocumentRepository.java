@@ -10,5 +10,7 @@ public interface CandidateDocumentRepository extends CriteriaRepository<Candidat
 
     Optional<CandidateDocument> findFirstByCandidateIdAndDocTypeOrderByCreatedAtDesc(Long candidateId, CandidateDocument.DocType type);
 
+    List<CandidateDocument> findByCandidateIdInAndDocType(List<Long> candidateIds, CandidateDocument.DocType type);
+
     void deleteByCandidateIdIn(List<Long> candidateIds);
 }

@@ -27,6 +27,7 @@ import com.jpm.hrms.geo.MapLinkResolver;
 import com.jpm.hrms.department.Department;
 import com.jpm.hrms.department.DepartmentDirectory;
 import com.jpm.hrms.department.DepartmentRepository;
+import com.jpm.hrms.document.CandidateDocument;
 import com.jpm.hrms.document.CandidateDocumentRepository;
 import com.jpm.hrms.interview.InterviewDtos.InterviewResponse;
 import com.jpm.hrms.interview.InterviewRepository;
@@ -53,6 +54,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class CandidateService {
@@ -115,7 +118,11 @@ public class CandidateService {
                 .map(o -> repo.findAllOrdered(criteria, o.key(), o.sort(), pr))
                 .orElseGet(() -> repo.findAll(criteria, pr.withSort(toSort(sort, dir))));
         DepartmentDirectory.Names names = depts.snapshot();
-        return PageResponse.of(result, c -> CandidateListItem.from(c, names));
+        Set<Long> withResume = documents
+                .findByCandidateIdInAndDocType(result.getContent().stream().map(Candidate::getId).toList(), CandidateDocument.DocType.RESUME)
+                .stream().map(CandidateDocument::getCandidateId).collect(Collectors.toSet());
+        return PageResponse.of(result, c -> CandidateListItem.from(c, names).withDetailsComplete(
+                ProfileCompleteness.missing(c, names.name(c) != null, withResume.contains(c.getId())).isEmpty()));
     }
 
     public List<Candidate> listAll(Filter filter, String sort, String dir) {
@@ -211,7 +218,9 @@ public class CandidateService {
                         .limit(50).map(ActivityResponse::from).toList(),
                 statusHistory.findByCandidateIdOrderByChangedAtDesc(id).stream().map(StatusChangeResponse::from).toList(),
                 ratingHistory.findByCandidateIdOrderByRatedAtDesc(id).stream().map(RatingChangeResponse::from).toList(),
-                AadhaarCheck.from(c.getAadhaarVerification()));
+                AadhaarCheck.from(c.getAadhaarVerification()),
+                ProfileCompleteness.missing(c, d != null,
+                        documents.findFirstByCandidateIdAndDocTypeOrderByCreatedAtDesc(id, CandidateDocument.DocType.RESUME).isPresent()));
     }
 
     /** Adds an applicant HR received outside the Google Form (walk-in, phone, referral). */
