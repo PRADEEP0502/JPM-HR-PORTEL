@@ -65,6 +65,8 @@ export interface Requirement {
   pendingReason: string | null;
   pendingBy: string | null;
   pendingSince: string | null;
+  /** When the vacancy was created; null on very old records. */
+  createdAt: string | null;
 }
 
 export interface CandidateListItem {

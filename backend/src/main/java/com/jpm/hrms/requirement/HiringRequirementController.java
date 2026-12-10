@@ -55,7 +55,8 @@ public class HiringRequirementController {
 
     /** departmentName is null when the department has since been deleted; hired = active selected / joined candidates in its department and sub-work. */
     public record RequirementResponse(Long id, Long departmentId, String departmentName, String position, int needed, int priority, long hired,
-                                      boolean pending, String pendingReason, String pendingBy, java.time.Instant pendingSince) {
+                                      boolean pending, String pendingReason, String pendingBy, java.time.Instant pendingSince,
+                                      java.time.Instant createdAt) {
     }
 
     private static final List<ApplicationStatus> HIRED = List.of(ApplicationStatus.SELECTED, ApplicationStatus.JOINED);
@@ -163,7 +164,8 @@ public class HiringRequirementController {
         long hired = candidates.count(CandidateSpecifications.matching(new CandidateSpecifications.Filter(null, r.getDepartmentId(), r.getPosition(), null, null,
                 HIRED, null, null, null, null, null, ArchiveScope.ACTIVE, null)));
         return new RequirementResponse(r.getId(), r.getDepartmentId(), departmentName.apply(r.getDepartmentId()), r.getPosition(), r.getNeeded(),
-                r.getPriority() == null ? 0 : r.getPriority(), hired, r.isPending(), r.getPendingReason(), r.getPendingBy(), r.getPendingSince());
+                r.getPriority() == null ? 0 : r.getPriority(), hired, r.isPending(), r.getPendingReason(), r.getPendingBy(), r.getPendingSince(),
+                r.getCreatedAt());
     }
 
     private static String label(String department, String position) {

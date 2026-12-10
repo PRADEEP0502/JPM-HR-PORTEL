@@ -140,6 +140,17 @@ export function fmtDate(v: string | null | undefined) {
 export const fmtDateTime = (v: string | null | undefined) => (v ? dateTimeFmt.format(new Date(v)) : '—');
 export const fmtTime = (v: string | null | undefined) => (v ? timeFmt.format(new Date(v)) : '—');
 
+/** "Open 12 days" for a vacancy created on the given date. */
+export function fmtVacancyAge(createdAt: string | null | undefined): string | null {
+  if (!createdAt) return null;
+  const days = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 86_400_000));
+  return days === 0 ? 'Opened today' : `Open ${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
+export function vacancyAgeDays(createdAt: string | null | undefined): number {
+  return createdAt ? Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 86_400_000)) : 0;
+}
+
 export function fmtRelative(v: string | null | undefined) {
   if (!v) return 'never';
   const diff = Date.now() - new Date(v).getTime();

@@ -43,7 +43,7 @@ import {
 import { api } from '../lib/api';
 import { useDepartments } from '../lib/queries';
 import { useToast } from '../lib/toast';
-import { PENDING_STATUSES, fmtDate, fmtExperience } from '../lib/format';
+import { PENDING_STATUSES, fmtDate, fmtExperience, fmtVacancyAge, vacancyAgeDays } from '../lib/format';
 import type { CandidateListItem, Page, Requirement } from '../lib/types';
 import { ApplicationPill, RatingPill } from '../components/ui/Pill';
 import { Avatar, Field } from '../components/ui/Misc';
@@ -833,6 +833,14 @@ Hiring is paused until you resume it. Reason (optional):`, '');
               <span className="mt-0.5 inline-flex max-w-[220px] items-center gap-1 truncate rounded-md bg-raised px-1.5 py-0.5 text-[10px] font-medium text-ink-2">
                 <Briefcase size={10} className="shrink-0" /> {r.position || 'Whole department'}
               </span>
+              {stillNeed > 0 && fmtVacancyAge(r.createdAt) && (
+                <div
+                  className={clsx('mt-1 text-[10px]', vacancyAgeDays(r.createdAt) > 30 ? 'font-semibold text-warn' : 'text-ink-3')}
+                  title={`Vacancy created on ${fmtDate(r.createdAt)}`}
+                >
+                  {fmtVacancyAge(r.createdAt)} · since {fmtDate(r.createdAt)}
+                </div>
+              )}
               {r.pending && (
                 <div className="mt-1 max-w-[260px] truncate text-[10px] text-violet" title={r.pendingReason ?? undefined}>
                   Kept pending since {fmtDate(r.pendingSince)}{r.pendingBy ? ` · ${r.pendingBy}` : ''}{r.pendingReason ? ` · ${r.pendingReason}` : ''}
