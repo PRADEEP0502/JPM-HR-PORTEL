@@ -7,6 +7,7 @@ import { ToastProvider } from './lib/toast';
 import { ApiError } from './lib/api';
 import App from './App';
 import { ServerWakingBar } from './components/ui/ServerWakingBar';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -25,9 +26,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <ToastProvider>
           <ServerWakingBar />
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <ErrorBoundary>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </ErrorBoundary>
         </ToastProvider>
       </BrowserRouter>
     </QueryClientProvider>
