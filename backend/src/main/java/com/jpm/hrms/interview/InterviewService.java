@@ -128,9 +128,14 @@ public class InterviewService {
     public InterviewResponse updateDetails(Long id, UpdateDetailsRequest req) {
         Interview i = interviews.findById(id).orElseThrow(() -> ApiException.notFound("Interview"));
         if (!i.getStatus().isActive()) throw ApiException.badRequest("Only scheduled interviews can be edited");
-        if (!i.getInterviewer().equalsIgnoreCase(req.interviewer().trim()) || i.getDurationMinutes() != req.durationMinutes()) {
-            checkClash(req.interviewer().trim(), i.getScheduledAt(), req.durationMinutes(), i.getId(), false);
+        boolean moved = req.scheduledAt() != null && !req.scheduledAt().equals(i.getScheduledAt());
+        if (moved) validateFutureTime(req.scheduledAt());
+        Instant when = moved ? req.scheduledAt() : i.getScheduledAt();
+        if (moved || !i.getInterviewer().equalsIgnoreCase(req.interviewer().trim()) || i.getDurationMinutes() != req.durationMinutes()) {
+            checkClash(req.interviewer().trim(), when, req.durationMinutes(), i.getId(), false);
         }
+        String movedNote = moved ? ", moved from " + displayFormat.format(i.getScheduledAt()) + " to " + displayFormat.format(when) : "";
+        i.setScheduledAt(when);
         i.setDurationMinutes(req.durationMinutes());
         i.setRoundName(trimToNull(req.roundName()));
         i.setInterviewer(req.interviewer().trim());
@@ -140,8 +145,20 @@ public class InterviewService {
         i.setInterviewerUsername(interviewers.resolveInterviewerUsername(req.interviewer()));
         interviews.save(i);
         audit.record("INTERVIEW_UPDATED", "CANDIDATE", i.getCandidateId(),
-                "Updated " + i.label() + " details (interviewer " + i.getInterviewer() + ")");
+                "Updated " + i.label() + " details (interviewer " + i.getInterviewer() + movedNote + ")");
         return views.toResponse(i);
+    }
+
+    /** Removes an interview created by mistake. One that already has interviewer feedback is kept (cancel it instead). */
+    public void delete(Long id) {
+        Interview i = interviews.findById(id).orElseThrow(() -> ApiException.notFound("Interview"));
+        if (i.getRecommendation() != null || StringUtils.hasText(i.getFeedback())) {
+            throw ApiException.badRequest("This interview has interviewer feedback, so it cannot be deleted. Cancel it instead");
+        }
+        interviews.delete(i);
+        candidates.findById(i.getCandidateId()).ifPresent(this::refreshCandidateInterviewStatus);
+        audit.record("INTERVIEW_DELETED", "CANDIDATE", i.getCandidateId(),
+                "Deleted " + i.label() + " with " + i.getInterviewer() + " on " + displayFormat.format(i.getScheduledAt()) + " (" + i.getStatus().label + ")");
     }
 
     public InterviewResponse updateStatus(Long id, StatusRequest req) {

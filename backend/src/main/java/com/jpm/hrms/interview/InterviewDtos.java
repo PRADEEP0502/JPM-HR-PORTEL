@@ -59,7 +59,9 @@ public final class InterviewDtos {
                                       boolean emailSent, String emailError) {
     }
 
-    public record UpdateDetailsRequest(@Min(15) @Max(480) int durationMinutes,
+    /** scheduledAt is optional: when given and different, the interview moves to that date and time. */
+    public record UpdateDetailsRequest(Instant scheduledAt,
+                                       @Min(15) @Max(480) int durationMinutes,
                                        @Size(max = 100) String roundName,
                                        @NotBlank @Size(max = 150) String interviewer,
                                        @NotNull Interview.Mode mode,

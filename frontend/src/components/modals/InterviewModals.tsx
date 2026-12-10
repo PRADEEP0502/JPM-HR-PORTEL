@@ -632,3 +632,156 @@ export function InterviewStatusModal({ interview, onClose }: { interview: Interv
     </Modal>
   );
 }
+
+const DURATIONS = [15, 30, 45, 60, 90, 120];
+/** The usual durations, plus this interview's own when it is a different one. */
+const durationChoices = (current: number) => (DURATIONS.includes(current) ? DURATIONS : [...DURATIONS, current].sort((a, b) => a - b));
+
+/** Change the date, time, interviewer, mode, venue note or remarks of a scheduled interview. */
+export function EditInterviewModal({ interview, onClose }: { interview: Interview | null; onClose: () => void }) {
+  const toast = useToast();
+  const invalidate = useInvalidateCandidates();
+  const [when, setWhen] = useState('');
+  const [initialWhen, setInitialWhen] = useState('');
+  const [duration, setDuration] = useState(45);
+  const [interviewer, setInterviewer] = useState('');
+  const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
+  const [location, setLocation] = useState('');
+  const [remarks, setRemarks] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const accounts = useQuery({
+    queryKey: ['interviewer-accounts'],
+    queryFn: () => api.get<{ username: string; fullName: string }[]>('/interviewers'),
+    enabled: !!interview,
+  });
+
+  useEffect(() => {
+    if (!interview) return;
+    const local = toLocalInput(new Date(interview.scheduledAt));
+    setWhen(local);
+    setInitialWhen(local);
+    setDuration(interview.durationMinutes);
+    setInterviewer(interview.interviewer);
+    setMode(interview.mode);
+    setLocation(interview.location ?? '');
+    setRemarks(interview.remarks ?? '');
+    setError(null);
+  }, [interview]);
+
+  const moved = !!when && when !== initialWhen;
+  const save = useMutation({
+    mutationFn: () =>
+      api.put<Interview>(`/interviews/${interview!.id}`, {
+        scheduledAt: moved ? new Date(when).toISOString() : null,
+        durationMinutes: duration,
+        roundName: interview!.roundName === 'Interview' ? null : interview!.roundName,
+        interviewer: interviewer.trim(),
+        mode,
+        location: location.trim() || null,
+        remarks: remarks.trim() || null,
+      }),
+    onSuccess: () => {
+      toast('success', moved ? 'Interview updated. Send the invitation again so everyone has the new time.' : 'Interview updated');
+      invalidate();
+      onClose();
+    },
+    onError: (e) => setError(e.message),
+  });
+
+  const submit = () => {
+    setError(null);
+    if (!interviewer.trim()) return setError('Assign an interviewer');
+    if (moved) {
+      const t = new Date(when).getTime();
+      if (Number.isNaN(t) || t <= Date.now()) return setError('The new date and time must be in the future');
+      if (t > Date.now() + 365 * 86_400_000) return setError('Interview cannot be more than a year ahead');
+    }
+    save.mutate();
+  };
+
+  return (
+    <Modal
+      open={!!interview}
+      onClose={onClose}
+      size="lg"
+      title="Edit interview"
+      description={interview ? interview.candidateName : undefined}
+      footer={
+        <>
+          <button className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn-primary" onClick={submit} disabled={save.isPending}>
+            {save.isPending && <Spinner size={14} />} Save changes
+          </button>
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {error && <p className="rounded-xl border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-[#f29a9a] sm:col-span-2" role="alert">{error}</p>}
+        <Field label="Date & time *" className="sm:col-span-2" hint={moved ? 'The date or time changed: send the invitation again after saving.' : undefined}>
+          <input type="datetime-local" className="input" min={moved ? minDateTime() : undefined} max={maxDateTime()} value={when} onChange={(e) => setWhen(e.target.value)} />
+        </Field>
+        <Field label="Interviewer *">
+          <input className="input" maxLength={150} list="edit-interviewer-accounts" value={interviewer} onChange={(e) => setInterviewer(e.target.value)} />
+          <datalist id="edit-interviewer-accounts">
+            {accounts.data?.map((a) => <option key={a.username} value={a.fullName} />)}
+          </datalist>
+        </Field>
+        <Field label="Mode">
+          <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
+            {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Duration">
+          <select className="input" value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
+            {durationChoices(duration).map((m) => <option key={m} value={m}>{m} minutes</option>)}
+          </select>
+        </Field>
+        <Field label={mode === 'IN_PERSON' ? 'Room (internal, optional)' : 'Meeting link / phone (internal, optional)'}>
+          <input className="input" maxLength={300} value={location} onChange={(e) => setLocation(e.target.value)} />
+        </Field>
+        <Field label="HR remarks (optional)" className="sm:col-span-2">
+          <textarea className="input min-h-[72px]" maxLength={2000} value={remarks} onChange={(e) => setRemarks(e.target.value)} />
+        </Field>
+      </div>
+    </Modal>
+  );
+}
+
+/** Asks before removing an interview that was created by mistake. */
+export function DeleteInterviewModal({ interview, onClose }: { interview: Interview | null; onClose: () => void }) {
+  const toast = useToast();
+  const invalidate = useInvalidateCandidates();
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setError(null), [interview]);
+  const remove = useMutation({
+    mutationFn: () => api.del(`/interviews/${interview!.id}`),
+    onSuccess: () => {
+      toast('success', 'Interview deleted');
+      invalidate();
+      onClose();
+    },
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <Modal
+      open={!!interview}
+      onClose={onClose}
+      title="Delete this interview?"
+      description={interview ? `${interview.candidateName} · ${fmtDateTime(interview.scheduledAt)} · ${interview.interviewer}` : undefined}
+      footer={
+        <>
+          <button className="btn-ghost" onClick={onClose}>Keep it</button>
+          <button className="btn-danger" onClick={() => remove.mutate()} disabled={remove.isPending}>
+            {remove.isPending && <Spinner size={14} />} Delete interview
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-3 text-sm text-ink-2">
+        <p>Use this for an interview created by mistake. It is removed from the list and the candidate's interview history. The activity log keeps a note that it was deleted.</p>
+        <p>If the interview was only called off, use <strong className="text-ink">Update status → Cancel</strong> instead, so the history is kept.</p>
+        {error && <p className="rounded-xl border border-bad/40 bg-bad/10 px-3 py-2 text-[#f29a9a]" role="alert">{error}</p>}
+      </div>
+    </Modal>
+  );
+}

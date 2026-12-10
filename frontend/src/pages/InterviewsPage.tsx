@@ -11,7 +11,7 @@ import { InterviewPill } from '../components/ui/Pill';
 import { Avatar } from '../components/ui/Misc';
 import { Pagination } from '../components/ui/Pagination';
 import { EmptyState, ErrorState, LoadingBlock } from '../components/ui/States';
-import { GroupInterviewModal, InterviewStatusModal, ScheduleInterviewModal } from '../components/modals/InterviewModals';
+import { DeleteInterviewModal, EditInterviewModal, GroupInterviewModal, InterviewStatusModal, ScheduleInterviewModal } from '../components/modals/InterviewModals';
 import { CommunicationDialog } from '../components/communication/Communication';
 
 type Scope = 'UPCOMING' | 'COMPLETED' | 'CANCELLED' | 'ALL';
@@ -36,6 +36,8 @@ export default function InterviewsPage() {
   const [scheduling, setScheduling] = useState(false);
   const [grouping, setGrouping] = useState(false);
   const [editing, setEditing] = useState<Interview | null>(null);
+  const [editingDetails, setEditingDetails] = useState<Interview | null>(null);
+  const [deleting, setDeleting] = useState<Interview | null>(null);
   const [invite, setInvite] = useState<{ candidateId: number; interviewId: number; title: string } | null>(null);
 
   useEffect(() => {
@@ -159,9 +161,14 @@ export default function InterviewsPage() {
                                 <Send size={13} /> Send invite
                               </button>
                               <button className="btn-secondary px-3 py-1.5 text-xs" onClick={() => setEditing(i)}>Update status</button>
+                              <button className="btn-secondary px-3 py-1.5 text-xs" onClick={() => setEditingDetails(i)}>Edit</button>
+                              <button className="btn-ghost px-3 py-1.5 text-xs hover:text-bad" onClick={() => setDeleting(i)}>Delete</button>
                             </div>
                           ) : (
-                            <span className="text-xs text-ink-3">Closed</span>
+                            <div className="flex items-center justify-end gap-2">
+                              <span className="text-xs text-ink-3">Closed</span>
+                              <button className="btn-ghost px-3 py-1.5 text-xs hover:text-bad" onClick={() => setDeleting(i)}>Delete</button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -178,6 +185,8 @@ export default function InterviewsPage() {
       <ScheduleInterviewModal open={scheduling} onClose={() => setScheduling(false)} />
       <GroupInterviewModal open={grouping} onClose={() => setGrouping(false)} />
       <InterviewStatusModal interview={editing} onClose={() => setEditing(null)} />
+      <EditInterviewModal interview={editingDetails} onClose={() => setEditingDetails(null)} />
+      <DeleteInterviewModal interview={deleting} onClose={() => setDeleting(null)} />
       <CommunicationDialog target={invite} onClose={() => setInvite(null)} />
     </div>
   );

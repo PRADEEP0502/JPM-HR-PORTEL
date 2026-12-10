@@ -41,7 +41,7 @@ import { ApplicationPill, DemoTag, InterviewPill, RatingPill, VerificationPill, 
 import { ErrorState, LoadingBlock, Spinner } from '../components/ui/States';
 import { DocumentViewer, type ViewTarget } from '../components/modals/DocumentViewer';
 import { ArchiveModal, EditCandidateModal, JoiningDateModal, RatingModal, StatusModal, useInvalidateCandidates, type JoiningDateTarget, type RatingTarget, type StatusTarget } from '../components/modals/CandidateModals';
-import { InterviewStatusModal, ScheduleInterviewModal } from '../components/modals/InterviewModals';
+import { DeleteInterviewModal, EditInterviewModal, InterviewStatusModal, ScheduleInterviewModal } from '../components/modals/InterviewModals';
 import { CommunicationDialog, CommunicationHistory, useCallAction, type Tab } from '../components/communication/Communication';
 import { emailProblem, phoneProblem } from '../lib/contact';
 import { NotesPanel } from '../components/candidate/NotesPanel';
@@ -134,6 +134,8 @@ export default function CandidateProfilePage() {
   const [viewing, setViewing] = useState<ViewTarget | null>(null);
   const [scheduling, setScheduling] = useState(false);
   const [interviewEdit, setInterviewEdit] = useState<Interview | null>(null);
+  const [interviewDetails, setInterviewDetails] = useState<Interview | null>(null);
+  const [interviewDelete, setInterviewDelete] = useState<Interview | null>(null);
   const [contact, setContact] = useState<Tab | null>(null);
   const call = useCallAction();
   const [downloading, setDownloading] = useState<number | null>(null);
@@ -409,6 +411,8 @@ export default function CandidateProfilePage() {
                       </div>
                       <InterviewPill status={i.status} />
                       {active && <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setInterviewEdit(i)}>Update</button>}
+                      {active && <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setInterviewDetails(i)}>Edit</button>}
+                      <button className="btn-ghost px-2 py-1 text-xs hover:text-bad" onClick={() => setInterviewDelete(i)}>Delete</button>
                     </li>
                   );
                 })}
@@ -631,6 +635,8 @@ export default function CandidateProfilePage() {
       <ArchiveModal target={archiving ? { id: c.id, name: c.fullName, code: c.candidateCode, archived: c.archived } : null} onClose={() => setArchiving(false)} />
       <ScheduleInterviewModal open={scheduling} onClose={() => setScheduling(false)} candidate={{ id: c.id, name: c.fullName, code: c.candidateCode }} />
       <InterviewStatusModal interview={interviewEdit} onClose={() => setInterviewEdit(null)} />
+      <EditInterviewModal interview={interviewDetails} onClose={() => setInterviewDetails(null)} />
+      <DeleteInterviewModal interview={interviewDelete} onClose={() => setInterviewDelete(null)} />
       <CommunicationDialog
         target={contact ? { candidateId: c.id, tab: contact, title: `Contact ${c.fullName}` } : null}
         onClose={() => setContact(null)}
