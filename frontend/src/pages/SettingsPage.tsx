@@ -407,19 +407,19 @@ function SyncHistoryTab() {
 function UserModal({ open, user, onClose }: { open: boolean; user: User | null; onClose: () => void }) {
   const toast = useToast();
   const qc = useQueryClient();
-  const [f, setF] = useState({ username: '', fullName: '', email: '', role: 'HR' as Role, enabled: true, password: '' });
+  const [f, setF] = useState({ username: '', fullName: '', email: '', mobile: '', role: 'HR' as Role, enabled: true, password: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
     if (open) {
-      setF({ username: user?.username ?? '', fullName: user?.fullName ?? '', email: user?.email ?? '', role: user?.role ?? 'HR', enabled: user?.enabled ?? true, password: '' });
+      setF({ username: user?.username ?? '', fullName: user?.fullName ?? '', email: user?.email ?? '', mobile: user?.mobile ?? '', role: user?.role ?? 'HR', enabled: user?.enabled ?? true, password: '' });
       setErrors({});
     }
   }, [open, user]);
   const save = useMutation({
     mutationFn: () =>
       user
-        ? api.put(`/users/${user.id}`, { fullName: f.fullName, email: f.email || null, role: f.role, enabled: f.enabled, newPassword: f.password || null })
-        : api.post('/users', { username: f.username, fullName: f.fullName, email: f.email || null, role: f.role, password: f.password }),
+        ? api.put(`/users/${user.id}`, { fullName: f.fullName, email: f.email || null, mobile: f.mobile || null, role: f.role, enabled: f.enabled, newPassword: f.password || null })
+        : api.post('/users', { username: f.username, fullName: f.fullName, email: f.email || null, mobile: f.mobile || null, role: f.role, password: f.password }),
     onSuccess: () => {
       toast('success', user ? 'User updated' : 'User created');
       qc.invalidateQueries({ queryKey: ['users'] });
@@ -451,6 +451,9 @@ function UserModal({ open, user, onClose }: { open: boolean; user: User | null; 
         </Field>
         <Field label="Full name *" error={errors.fullName}><input className="input" maxLength={150} value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} /></Field>
         <Field label="Email" error={errors.email}><input className="input" type="email" maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+        <Field label="Mobile (WhatsApp)" error={errors.mobile} hint="Interview details are sent to an interviewer on this number">
+          <input className="input" type="tel" inputMode="tel" maxLength={20} placeholder="9876543210" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} />
+        </Field>
         <Field label="Role" hint={ROLES.find((r) => r.value === f.role)?.hint}>
           <select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}>
             {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
@@ -482,7 +485,7 @@ function UsersTab() {
             <tbody>
               {users.data?.map((u) => (
                 <tr key={u.id} className="border-b border-line/40 last:border-0">
-                  <td className="td pl-5"><span className="block font-medium text-ink">{u.fullName}</span><span className="text-xs text-ink-3">{u.username}{u.email ? ` · ${u.email}` : ''}</span></td>
+                  <td className="td pl-5"><span className="block font-medium text-ink">{u.fullName}</span><span className="text-xs text-ink-3">{u.username}{u.email ? ` · ${u.email}` : ''}{u.mobile ? ` · ${u.mobile}` : ''}</span></td>
                   <td className="td">{labelOf(ROLES, u.role)}</td>
                   <td className="td">{u.enabled ? <Pill tone="green">Active</Pill> : <Pill tone="grey">Disabled</Pill>}</td>
                   <td className="td">{u.lastLoginAt ? fmtRelative(u.lastLoginAt) : 'Never'}</td>

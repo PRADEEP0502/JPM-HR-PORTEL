@@ -23,6 +23,7 @@ import { Modal } from '../ui/Modal';
 import { Pill } from '../ui/Pill';
 import { Field } from '../ui/Misc';
 import { EmptyState, ErrorState, LoadingBlock, Spinner } from '../ui/States';
+import { InterviewerWhatsApp } from './InterviewerWhatsApp';
 
 export type Tab = 'whatsapp' | 'email';
 
@@ -80,7 +81,7 @@ const STATUS_META: Record<CommStatus, { label: string; tone: 'blue' | 'green' | 
 
 export const CommStatusPill = ({ status }: { status: CommStatus }) => <Pill tone={STATUS_META[status].tone}>{STATUS_META[status].label}</Pill>;
 
-function Problems({ items }: { items: string[] }) {
+export function Problems({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
     <ul className="space-y-1 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2.5 text-sm text-[#f3c08a]" role="alert">
@@ -275,6 +276,7 @@ export function CommunicationPanel({ candidateId, interviewId, initialTab = 'wha
               </button>
             </div>
           )}
+          {needsInterview && d.interview && <InterviewerWhatsApp key={d.interview.id} candidateId={candidateId} interviewId={d.interview.id} />}
         </div>
       ) : (
         <div className="space-y-3">

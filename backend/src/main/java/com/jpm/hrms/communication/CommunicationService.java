@@ -15,6 +15,7 @@ import com.jpm.hrms.communication.CommunicationDtos.ContactInfo;
 import com.jpm.hrms.communication.CommunicationDtos.EmailDraft;
 import com.jpm.hrms.communication.CommunicationDtos.EmailServiceStatus;
 import com.jpm.hrms.communication.CommunicationDtos.InterviewSummary;
+import com.jpm.hrms.communication.CommunicationDtos.InterviewerDraft;
 import com.jpm.hrms.communication.CommunicationDtos.PreviewResponse;
 import com.jpm.hrms.communication.CommunicationDtos.PurposeTemplates;
 import com.jpm.hrms.communication.CommunicationDtos.SettingsRequest;
@@ -32,6 +33,8 @@ import com.jpm.hrms.communication.TemplateRenderer.MissingValuesException;
 import com.jpm.hrms.geo.HomeDistanceService;
 import com.jpm.hrms.interview.Interview;
 import com.jpm.hrms.interview.InterviewRepository;
+import com.jpm.hrms.user.AppUser;
+import com.jpm.hrms.user.AppUserRepository;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -130,6 +133,7 @@ public class CommunicationService {
     private final CandidateRepository candidates;
     private final DepartmentDirectory depts;
     private final InterviewRepository interviews;
+    private final AppUserRepository users;
     private final EmailSender email;
     private final HomeDistanceService homes;
     private final AuditService audit;
@@ -142,7 +146,9 @@ public class CommunicationService {
     public CommunicationService(CommunicationSettingsRepository settingsRepo, MessageTemplateRepository templates,
                                 CommunicationRepository communications, CandidateRepository candidates,
                                 DepartmentDirectory depts, InterviewRepository interviews, EmailSender email,
-                                HomeDistanceService homes, AuditService audit, MongoOperations mongo, Clock clock, ZoneId businessZone) {
+                                HomeDistanceService homes, AuditService audit, MongoOperations mongo, Clock clock, ZoneId businessZone,
+                                AppUserRepository users) {
+        this.users = users;
         this.mongo = mongo;
         this.settingsRepo = settingsRepo;
         this.templates = templates;
@@ -428,6 +434,77 @@ public class CommunicationService {
                 new WhatsAppDraft(waReady, waText.body(), url, wa.getVersion(), waProblems),
                 new EmailDraft(emProblems.isEmpty(), ctx.email().address(), emText.subject(), emText.body(), em.getVersion(),
                         emProblems, configured));
+    }
+
+    // ================================================================ interviewer
+
+    /**
+     * The interview details for the interviewer, for HR to send on WhatsApp. It never includes the candidate's phone,
+     * email or address: interviewers do not see those anywhere else in the portal either.
+     */
+    public InterviewerDraft composeInterviewer(Long candidateId, Long interviewId, String phoneOverride) {
+        Context ctx = context(candidateId, interviewId, TemplatePurpose.INTERVIEW_INVITATION);
+        Interview i = ctx.interview();
+        List<String> problems = new ArrayList<>(ctx.interviewProblems());
+        String name = i == null ? null : i.getInterviewer();
+        String accountMobile = i == null || !StringUtils.hasText(i.getInterviewerUsername()) ? null
+                : users.findByUsernameIgnoreCase(i.getInterviewerUsername()).map(AppUser::getMobile).orElse(null);
+        String raw = StringUtils.hasText(phoneOverride) ? phoneOverride : accountMobile;
+        PhoneCheck phone = ContactValidator.checkPhone(raw, ctx.settings().getDefaultCountryCode());
+        String message = null;
+        String url = null;
+        if (problems.isEmpty() && i != null) {
+            if (!StringUtils.hasText(raw)) {
+                problems.add("No mobile number for the interviewer. Add it to their user account or type it here");
+            } else if (!phone.valid()) {
+                problems.add(phone.reason());
+            }
+            Candidate c = ctx.candidate();
+            message = interviewerMessage(name, c.getFullName(),
+                    StringUtils.hasText(c.getPosition()) ? c.getPosition().trim() : departmentName(c),
+                    i.getRoundName(), dateFmt.format(i.getScheduledAt()), timeFmt.format(i.getScheduledAt()), i.getDurationMinutes(),
+                    i.getMode(), StringUtils.hasText(i.getLocation()) ? i.getLocation().trim() : ctx.settings().getDefaultVenue(),
+                    i.getMode() == Interview.Mode.IN_PERSON ? ctx.settings().getLocationLink() : null,
+                    ctx.settings().getCompanyName(), ctx.settings().getHrSignature());
+            if (problems.isEmpty()) url = ContactValidator.whatsAppUrl(phone.international(), message);
+        }
+        return new InterviewerDraft(name, accountMobile, phone.valid() ? phone.display() : null, problems.isEmpty() && i != null,
+                message, url, problems);
+    }
+
+    /** Records the prepared message for the interviewer and returns the click-to-chat link. Nothing is sent by the server. */
+    public WhatsAppPrepared prepareInterviewerWhatsApp(Long candidateId, Long interviewId, String phoneOverride, String actor) {
+        InterviewerDraft d = composeInterviewer(candidateId, interviewId, phoneOverride);
+        if (!d.ready()) throw ApiException.badRequest(d.problems().isEmpty() ? "No interview to send" : String.join("; ", d.problems()));
+        Context ctx = context(candidateId, interviewId, TemplatePurpose.INTERVIEW_INVITATION);
+        Communication comm = base(ctx, Channel.WHATSAPP, d.number(), actor);
+        comm.setPurpose(TemplatePurpose.INTERVIEW_INVITATION);
+        comm.setContent(d.message());
+        comm.setStatus(Status.PREPARED);
+        comm.setProvider("WhatsApp click-to-chat");
+        comm.setNotes("Sent to the interviewer, " + d.interviewerName());
+        communications.save(comm);
+        audit.record("WHATSAPP_PREPARED", "CANDIDATE", ctx.candidate().getId(),
+                "Interview details prepared for WhatsApp to the interviewer " + d.interviewerName() + " - HR to review and send");
+        return new WhatsAppPrepared(CommunicationResponse.from(comm), d.url());
+    }
+
+    static String interviewerMessage(String interviewer, String candidate, String position, String round, String date, String time,
+                                     int durationMinutes, Interview.Mode mode, String where, String mapLink, String company, String signature) {
+        StringBuilder m = new StringBuilder("*Interview scheduled*\n\nHello ").append(interviewer).append(",\n\n")
+                .append("You have an interview to take").append(StringUtils.hasText(company) ? " at " + company.trim() : "").append(".\n\n");
+        m.append("*Candidate:* ").append(candidate).append('\n');
+        if (StringUtils.hasText(position)) m.append("*Position:* ").append(position).append('\n');
+        if (StringUtils.hasText(round) && !"Interview".equalsIgnoreCase(round.trim())) m.append("*Round:* ").append(round.trim()).append('\n');
+        m.append("*Date:* ").append(date).append('\n');
+        m.append("*Time:* ").append(time).append(durationMinutes > 0 ? " (" + durationMinutes + " min)" : "").append('\n');
+        if (mode != null) {
+            m.append("*Mode:* ").append(mode == Interview.Mode.IN_PERSON ? "In person" : mode == Interview.Mode.VIDEO ? "Video call" : "Phone call").append('\n');
+        }
+        if (StringUtils.hasText(where)) m.append("*Where:* ").append(where.trim()).append('\n');
+        if (StringUtils.hasText(mapLink)) m.append("*Map:* ").append(mapLink.trim()).append('\n');
+        if (StringUtils.hasText(signature)) m.append('\n').append(signature.trim());
+        return m.toString().stripTrailing();
     }
 
     // ================================================================ actions

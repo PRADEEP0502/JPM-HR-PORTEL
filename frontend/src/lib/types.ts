@@ -27,6 +27,7 @@ export interface User {
   username: string;
   fullName: string;
   email: string | null;
+  mobile: string | null;
   role: Role;
   enabled: boolean;
   lastLoginAt: string | null;
@@ -462,6 +463,18 @@ export interface CommunicationRecord {
   initiatedBy: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface InterviewerDraft {
+  interviewerName: string | null;
+  /** The mobile on the interviewer's user account, if any. */
+  accountMobile: string | null;
+  /** The valid number the message will go to. */
+  number: string | null;
+  ready: boolean;
+  message: string | null;
+  url: string | null;
+  problems: string[];
 }
 
 export interface Compose {

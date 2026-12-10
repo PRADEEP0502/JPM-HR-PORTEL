@@ -36,6 +36,7 @@ public class UserService {
         u.setUsername(req.username().trim());
         u.setFullName(req.fullName().trim());
         u.setEmail(blankToNull(req.email()));
+        u.setMobile(blankToNull(req.mobile()));
         u.setRole(req.role());
         u.setPasswordHash(encoder.encode(req.password()));
         users.save(u);
@@ -58,6 +59,7 @@ public class UserService {
         if (u.isEnabled() != req.enabled()) changes.append(req.enabled() ? "enabled; " : "disabled; ");
         u.setFullName(req.fullName().trim());
         u.setEmail(blankToNull(req.email()));
+        u.setMobile(blankToNull(req.mobile()));
         u.setRole(req.role());
         u.setEnabled(req.enabled());
         if (StringUtils.hasText(req.newPassword())) {

@@ -116,6 +116,14 @@ public final class CommunicationDtos {
         }
     }
 
+    /** What to send the interviewer on WhatsApp; the number comes from their account unless HR typed another. */
+    public record InterviewerDraft(String interviewerName, String accountMobile, String number, boolean ready,
+                                   String message, String url, List<String> problems) {
+    }
+
+    public record InterviewerRequest(Long interviewId, @jakarta.validation.constraints.Size(max = 20) String phone) {
+    }
+
     public record WhatsAppPrepared(CommunicationResponse communication, String url) {
     }
 

@@ -11,6 +11,8 @@ import com.jpm.hrms.communication.CommunicationDtos.SettingsRequest;
 import com.jpm.hrms.communication.CommunicationDtos.SettingsResponse;
 import com.jpm.hrms.communication.CommunicationDtos.TemplateRequest;
 import com.jpm.hrms.communication.CommunicationDtos.TemplateResponse;
+import com.jpm.hrms.communication.CommunicationDtos.InterviewerDraft;
+import com.jpm.hrms.communication.CommunicationDtos.InterviewerRequest;
 import com.jpm.hrms.communication.CommunicationDtos.TemplatesOverview;
 import com.jpm.hrms.communication.CommunicationDtos.TestEmailRequest;
 import com.jpm.hrms.communication.CommunicationDtos.TestEmailResult;
@@ -58,6 +60,17 @@ public class CommunicationController {
     public WhatsAppPrepared whatsapp(@PathVariable Long id, @RequestBody(required = false) ComposeRequest req, Authentication auth) {
         return service.prepareWhatsApp(id, req == null ? null : req.interviewId(),
                 req == null ? TemplatePurpose.INTERVIEW_INVITATION : req.purposeOrDefault(), auth.getName());
+    }
+
+    /** The interview details as they would go to the interviewer (a POST so the number is not in the URL). */
+    @PostMapping("/candidates/{id}/communications/interviewer-preview")
+    public InterviewerDraft interviewerPreview(@PathVariable Long id, @Valid @RequestBody InterviewerRequest req) {
+        return service.composeInterviewer(id, req.interviewId(), req.phone());
+    }
+
+    @PostMapping("/candidates/{id}/communications/whatsapp-interviewer")
+    public WhatsAppPrepared whatsappInterviewer(@PathVariable Long id, @Valid @RequestBody InterviewerRequest req, Authentication auth) {
+        return service.prepareInterviewerWhatsApp(id, req.interviewId(), req.phone(), auth.getName());
     }
 
     @PostMapping("/candidates/{id}/communications/email")

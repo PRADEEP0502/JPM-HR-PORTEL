@@ -19,6 +19,9 @@ public class AppUser implements SequencedEntity {
 
     private String email;
 
+    /** Optional mobile number, used to send an interviewer their interview details on WhatsApp. */
+    private String mobile;
+
     private String passwordHash;
 
     private Role role;
@@ -49,6 +52,8 @@ public class AppUser implements SequencedEntity {
     public void setFullName(String fullName) { this.fullName = fullName; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getMobile() { return mobile; }
+    public void setMobile(String mobile) { this.mobile = mobile; }
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public Role getRole() { return role; }
