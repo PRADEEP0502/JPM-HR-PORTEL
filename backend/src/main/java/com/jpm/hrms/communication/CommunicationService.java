@@ -32,6 +32,7 @@ import com.jpm.hrms.communication.MessageTemplate.TemplateChannel;
 import com.jpm.hrms.communication.TemplateRenderer.MissingValuesException;
 import com.jpm.hrms.geo.HomeDistanceService;
 import com.jpm.hrms.interview.Interview;
+import com.jpm.hrms.interview.InterviewQuestionGuide;
 import com.jpm.hrms.interview.InterviewRepository;
 import com.jpm.hrms.user.AppUser;
 import com.jpm.hrms.user.AppUserRepository;
@@ -503,6 +504,11 @@ public class CommunicationService {
         }
         if (StringUtils.hasText(where)) m.append("*Where:* ").append(where.trim()).append('\n');
         if (StringUtils.hasText(mapLink)) m.append("*Map:* ").append(mapLink.trim()).append('\n');
+        InterviewQuestionGuide.forRound(round).ifPresent(g -> {
+            m.append("\n*").append(g.title()).append(" - what to cover*\n_").append(g.focus()).append("_\n");
+            int n = 1;
+            for (String q : g.questions()) m.append(n++).append(". ").append(q).append('\n');
+        });
         if (StringUtils.hasText(signature)) m.append('\n').append(signature.trim());
         return m.toString().stripTrailing();
     }

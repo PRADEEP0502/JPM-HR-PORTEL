@@ -12,6 +12,7 @@ import { Modal } from '../ui/Modal';
 import { Avatar, Field } from '../ui/Misc';
 import { Spinner } from '../ui/States';
 import { InterviewerPicker, useInterviewerAccounts } from './InterviewerPicker';
+import { RoundPicker, normalizeRound } from './RoundPicker';
 import { useInvalidateCandidates } from './CandidateModals';
 
 
@@ -94,6 +95,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [duration, setDuration] = useState(45);
+  const [round, setRound] = useState('');
   const [interviewer, setInterviewer] = useState('');
   const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
@@ -132,6 +134,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
         candidateId: picked!.id,
         scheduledAt: new Date(`${date}T${time}`).toISOString(),
         durationMinutes: duration,
+        roundName: round || null,
         interviewer: interviewer.trim(),
         interviewerUsername,
         mode,
@@ -238,6 +241,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
             setInterviewerUsername(u);
           }}
         />
+        <RoundPicker value={round} onChange={setRound} />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
@@ -283,6 +287,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [duration, setDuration] = useState(60);
+  const [round, setRound] = useState('');
   const [interviewer, setInterviewer] = useState('');
   const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
@@ -343,6 +348,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
         candidateIds: [...selected.keys()],
         scheduledAt: new Date(`${date}T${time}`).toISOString(),
         durationMinutes: duration,
+        roundName: round || null,
         interviewer: interviewer.trim(),
         interviewerUsername,
         mode,
@@ -506,6 +512,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
             setInterviewerUsername(u);
           }}
         />
+        <RoundPicker value={round} onChange={setRound} />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
@@ -639,6 +646,7 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
   const [when, setWhen] = useState('');
   const [initialWhen, setInitialWhen] = useState('');
   const [duration, setDuration] = useState(45);
+  const [round, setRound] = useState('');
   const [interviewer, setInterviewer] = useState('');
   const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
@@ -653,6 +661,7 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
     setWhen(local);
     setInitialWhen(local);
     setDuration(interview.durationMinutes);
+    setRound(normalizeRound(interview.roundName));
     setInterviewer(interview.interviewer);
     setInterviewerUsername(interview.interviewerUsername);
     setMode(interview.mode);
@@ -677,7 +686,7 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
       api.put<Interview>(`/interviews/${interview!.id}`, {
         scheduledAt: moved ? new Date(when).toISOString() : null,
         durationMinutes: duration,
-        roundName: interview!.roundName === 'Interview' ? null : interview!.roundName,
+        roundName: round || null,
         interviewer: interviewer.trim(),
         interviewerUsername,
         mode,
@@ -733,6 +742,7 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
             setInterviewerUsername(u);
           }}
         />
+        <RoundPicker value={round} onChange={setRound} />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
