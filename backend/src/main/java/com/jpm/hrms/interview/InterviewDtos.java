@@ -39,7 +39,9 @@ public final class InterviewDtos {
                                   @NotBlank @Size(max = 150) String interviewer,
                                   @NotNull Interview.Mode mode,
                                   @Size(max = 300) String location,
-                                  @Size(max = 2000) String remarks) {
+                                  @Size(max = 2000) String remarks,
+                                  /* the picked interviewer account; null when the interviewer was typed */
+                                  @Size(max = 100) String interviewerUsername) {
     }
 
     /** Several candidates at the same date and time (group interview). sendEmail = email each invitation right away. */
@@ -51,7 +53,8 @@ public final class InterviewDtos {
                                        @NotNull Interview.Mode mode,
                                        @Size(max = 300) String location,
                                        @Size(max = 2000) String remarks,
-                                       boolean sendEmail) {
+                                       boolean sendEmail,
+                                       @Size(max = 100) String interviewerUsername) {
     }
 
     /** One per candidate: the interview, or why it was not scheduled; emailError is set when the email failed. */
@@ -66,7 +69,8 @@ public final class InterviewDtos {
                                        @NotBlank @Size(max = 150) String interviewer,
                                        @NotNull Interview.Mode mode,
                                        @Size(max = 300) String location,
-                                       @Size(max = 2000) String remarks) {
+                                       @Size(max = 2000) String remarks,
+                                       @Size(max = 100) String interviewerUsername) {
     }
 
     /** newScheduledAt is required when status = RESCHEDULED. */

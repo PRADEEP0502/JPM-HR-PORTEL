@@ -12,4 +12,6 @@ public interface AppUserRepository extends CriteriaRepository<AppUser, Long> {
     long countByRoleAndEnabledTrue(Role role);
 
     java.util.List<AppUser> findByRoleAndEnabledTrueOrderByFullNameAsc(Role role);
+
+    java.util.List<AppUser> findByEnabledTrueOrderByFullNameAsc();
 }

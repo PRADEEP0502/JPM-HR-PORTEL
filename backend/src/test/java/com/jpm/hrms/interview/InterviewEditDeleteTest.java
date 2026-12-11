@@ -31,12 +31,13 @@ class InterviewEditDeleteTest {
     InterviewRepository interviews = mock(InterviewRepository.class);
     CandidateRepository candidates = mock(CandidateRepository.class);
     AuditService audit = mock(AuditService.class);
+    InterviewerService interviewerService = mock(InterviewerService.class);
     InterviewService service;
     Interview interview;
 
     @BeforeEach
     void setUp() {
-        service = new InterviewService(interviews, candidates, mock(InterviewViews.class), mock(InterviewerService.class), audit,
+        service = new InterviewService(interviews, candidates, mock(InterviewViews.class), interviewerService, audit,
                 Clock.fixed(NOW, ZoneOffset.UTC), ZoneId.of("Asia/Kolkata"));
         Candidate c = new Candidate();
         c.assignId(5L);
@@ -47,6 +48,7 @@ class InterviewEditDeleteTest {
         interview.setDurationMinutes(30);
         interview.setScheduledAt(NOW.plus(2, ChronoUnit.DAYS));
         interview.setStatus(InterviewStatus.SCHEDULED);
+        when(interviewerService.resolve(any(), any())).thenAnswer(a -> new InterviewerService.Interviewer(((String) a.getArgument(0)).trim(), (String) a.getArgument(1)));
         when(interviews.findById(9L)).thenReturn(Optional.of(interview));
         when(candidates.findById(5L)).thenReturn(Optional.of(c));
     }
@@ -69,7 +71,7 @@ class InterviewEditDeleteTest {
     @Test
     void editCanMoveTheInterviewToAnotherTime() {
         Instant later = NOW.plus(3, ChronoUnit.DAYS);
-        service.updateDetails(9L, new UpdateDetailsRequest(later, 45, null, "Ravi", Interview.Mode.VIDEO, null, null));
+        service.updateDetails(9L, new UpdateDetailsRequest(later, 45, null, "Ravi", Interview.Mode.VIDEO, null, null, null));
         assertThat(interview.getScheduledAt()).isEqualTo(later);
         assertThat(interview.getDurationMinutes()).isEqualTo(45);
         assertThat(interview.getMode()).isEqualTo(Interview.Mode.VIDEO);
@@ -78,7 +80,7 @@ class InterviewEditDeleteTest {
     @Test
     void editWithoutATimeKeepsTheCurrentOne() {
         Instant before = interview.getScheduledAt();
-        service.updateDetails(9L, new UpdateDetailsRequest(null, 30, null, "Ravi", Interview.Mode.IN_PERSON, null, "note"));
+        service.updateDetails(9L, new UpdateDetailsRequest(null, 30, null, "Ravi", Interview.Mode.IN_PERSON, null, "note", null));
         assertThat(interview.getScheduledAt()).isEqualTo(before);
         assertThat(interview.getRemarks()).isEqualTo("note");
     }
@@ -86,7 +88,7 @@ class InterviewEditDeleteTest {
     @Test
     void editCannotMoveItIntoThePast() {
         assertThatThrownBy(() -> service.updateDetails(9L, new UpdateDetailsRequest(NOW.minus(1, ChronoUnit.HOURS), 30, null, "Ravi",
-                Interview.Mode.IN_PERSON, null, null))).isInstanceOf(ApiException.class).hasMessageContaining("future");
+                Interview.Mode.IN_PERSON, null, null, null))).isInstanceOf(ApiException.class).hasMessageContaining("future");
         assertThat(interview.getScheduledAt()).isAfter(NOW);
     }
 }

@@ -46,7 +46,12 @@ public class InterviewerService {
                                   @NotBlank @Size(max = 4000) String feedback) {
     }
 
-    public record InterviewerOption(String username, String fullName) {
+    /** An account HR can pick as the interviewer; hasMobile says whether WhatsApp details can be sent to them. */
+    public record InterviewerOption(String username, String fullName, String role, boolean hasMobile) {
+    }
+
+    /** Who is interviewing: the name shown on the interview and the account it is linked to (null for an outside person). */
+    public record Interviewer(String name, String username) {
     }
 
     private final InterviewRepository interviews;
@@ -73,10 +78,25 @@ public class InterviewerService {
         this.clock = clock;
     }
 
-    /** Active Interviewer accounts, for HR picking an interviewer when scheduling. */
+    /** Every active account, for HR picking the interviewer when scheduling (HR people interview too). */
     public List<InterviewerOption> interviewerAccounts() {
-        return users.findByRoleAndEnabledTrueOrderByFullNameAsc(Role.INTERVIEWER).stream()
-                .map(u -> new InterviewerOption(u.getUsername(), u.getFullName())).toList();
+        return users.findByEnabledTrueOrderByFullNameAsc().stream()
+                .map(u -> new InterviewerOption(u.getUsername(), u.getFullName(), u.getRole().label,
+                        u.getMobile() != null && !u.getMobile().isBlank())).toList();
+    }
+
+    /**
+     * A picked account wins (its full name becomes the interviewer name, so the interview and its WhatsApp message
+     * always belong to that exact person). Without one the typed name is used, linked to an Interviewer account when
+     * the name matches one.
+     */
+    public Interviewer resolve(String typedName, String username) {
+        if (username != null && !username.isBlank()) {
+            AppUser u = users.findByUsernameIgnoreCase(username.trim()).filter(AppUser::isEnabled)
+                    .orElseThrow(() -> ApiException.badRequest("The selected interviewer account was not found or is disabled"));
+            return new Interviewer(u.getFullName(), u.getUsername());
+        }
+        return new Interviewer(typedName.trim(), resolveInterviewerUsername(typedName));
     }
 
     /**

@@ -37,7 +37,7 @@ public class GroupInterviewService {
             InterviewResponse interview;
             try {
                 interview = interviews.schedule(new ScheduleRequest(id, req.scheduledAt(), req.durationMinutes(), req.roundName(),
-                        req.interviewer(), req.mode(), req.location(), req.remarks()), actor, true);
+                        req.interviewer(), req.mode(), req.location(), req.remarks(), req.interviewerUsername()), actor, true);
             } catch (ApiException e) {
                 results.add(new GroupScheduleResult(id, name, null, e.getMessage(), false, null));
                 continue;

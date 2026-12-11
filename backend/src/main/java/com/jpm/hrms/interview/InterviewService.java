@@ -104,19 +104,20 @@ public class InterviewService {
                     .anyMatch(o -> o.getStatus().isActive() && o.getScheduledAt().equals(req.scheduledAt()));
             if (already) throw ApiException.conflict("Already scheduled at this date and time");
         }
-        checkClash(req.interviewer().trim(), req.scheduledAt(), req.durationMinutes(), null, groupSlot);
+        var who = interviewers.resolve(req.interviewer(), req.interviewerUsername());
+        checkClash(who.name(), req.scheduledAt(), req.durationMinutes(), null, groupSlot);
 
         Interview i = new Interview();
         i.setCandidate(c);
         i.setScheduledAt(req.scheduledAt());
         i.setDurationMinutes(req.durationMinutes());
         i.setRoundName(trimToNull(req.roundName()));
-        i.setInterviewer(req.interviewer().trim());
+        i.setInterviewer(who.name());
         i.setMode(req.mode());
         i.setLocation(trimToNull(req.location()));
         i.setRemarks(trimToNull(req.remarks()));
         i.setStatus(InterviewStatus.SCHEDULED);
-        i.setInterviewerUsername(interviewers.resolveInterviewerUsername(req.interviewer()));
+        i.setInterviewerUsername(who.username());
         i.setCreatedBy(actor);
         interviews.save(i);
         refreshCandidateInterviewStatus(c);
@@ -131,18 +132,19 @@ public class InterviewService {
         boolean moved = req.scheduledAt() != null && !req.scheduledAt().equals(i.getScheduledAt());
         if (moved) validateFutureTime(req.scheduledAt());
         Instant when = moved ? req.scheduledAt() : i.getScheduledAt();
-        if (moved || !i.getInterviewer().equalsIgnoreCase(req.interviewer().trim()) || i.getDurationMinutes() != req.durationMinutes()) {
-            checkClash(req.interviewer().trim(), when, req.durationMinutes(), i.getId(), false);
+        var who = interviewers.resolve(req.interviewer(), req.interviewerUsername());
+        if (moved || !i.getInterviewer().equalsIgnoreCase(who.name()) || i.getDurationMinutes() != req.durationMinutes()) {
+            checkClash(who.name(), when, req.durationMinutes(), i.getId(), false);
         }
         String movedNote = moved ? ", moved from " + displayFormat.format(i.getScheduledAt()) + " to " + displayFormat.format(when) : "";
         i.setScheduledAt(when);
         i.setDurationMinutes(req.durationMinutes());
         i.setRoundName(trimToNull(req.roundName()));
-        i.setInterviewer(req.interviewer().trim());
+        i.setInterviewer(who.name());
         i.setMode(req.mode());
         i.setLocation(trimToNull(req.location()));
         i.setRemarks(trimToNull(req.remarks()));
-        i.setInterviewerUsername(interviewers.resolveInterviewerUsername(req.interviewer()));
+        i.setInterviewerUsername(who.username());
         interviews.save(i);
         audit.record("INTERVIEW_UPDATED", "CANDIDATE", i.getCandidateId(),
                 "Updated " + i.label() + " details (interviewer " + i.getInterviewer() + movedNote + ")");

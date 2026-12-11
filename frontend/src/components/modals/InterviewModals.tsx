@@ -11,6 +11,7 @@ import { CommunicationPanel } from '../communication/Communication';
 import { Modal } from '../ui/Modal';
 import { Avatar, Field } from '../ui/Misc';
 import { Spinner } from '../ui/States';
+import { InterviewerPicker, useInterviewerAccounts } from './InterviewerPicker';
 import { useInvalidateCandidates } from './CandidateModals';
 
 
@@ -94,6 +95,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
   const [time, setTime] = useState('10:00');
   const [duration, setDuration] = useState(45);
   const [interviewer, setInterviewer] = useState('');
+  const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
   const [location, setLocation] = useState('');
   const [remarks, setRemarks] = useState('');
@@ -106,6 +108,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
       setDate('');
       setTime('10:00');
       setInterviewer('');
+      setInterviewerUsername(null);
       setLocation('');
       setRemarks('');
       setError(null);
@@ -116,14 +119,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
   }, [open, candidate?.id]);
 
   const settings = useQuery({ queryKey: ['comm-settings'], queryFn: () => api.get<CommSettings>('/communication/settings'), enabled: open });
-  const interviewerAccounts = useQuery({
-    queryKey: ['interviewer-accounts'],
-    queryFn: () => api.get<{ username: string; fullName: string }[]>('/interviewers'),
-    enabled: open,
-  });
-  const linkedAccount = interviewerAccounts.data?.find(
-    (a) => a.fullName.toLowerCase() === interviewer.trim().toLowerCase() || a.username.toLowerCase() === interviewer.trim().toLowerCase(),
-  );
+  const interviewerAccounts = useInterviewerAccounts(open);
   const detail = useQuery({
     queryKey: ['candidate', picked?.id],
     queryFn: () => api.get<CandidateDetail>(`/candidates/${picked!.id}`),
@@ -137,6 +133,7 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
         scheduledAt: new Date(`${date}T${time}`).toISOString(),
         durationMinutes: duration,
         interviewer: interviewer.trim(),
+        interviewerUsername,
         mode,
         location: location.trim() || null,
         remarks: remarks.trim() || null,
@@ -232,19 +229,15 @@ export function ScheduleInterviewModal({ open, onClose, candidate }: { open: boo
         <Field label="Interview venue" className="sm:col-span-2" hint="Fixed venue from Settings → Communication; used in WhatsApp and email.">
           <input className="input cursor-not-allowed opacity-80" readOnly value={settings.data?.defaultVenue ?? 'Loading…'} aria-readonly="true" />
         </Field>
-        <Field
-          label="Interviewer *"
-          hint={
-            linkedAccount
-              ? `Linked to interviewer account "${linkedAccount.username}" - they will see this interview and can record feedback.`
-              : 'Pick an interviewer account to let them see the interview and record feedback, or type any name.'
-          }
-        >
-          <input className="input" maxLength={150} list="interviewer-accounts" value={interviewer} onChange={(e) => setInterviewer(e.target.value)} placeholder="e.g. Ramesh Kumar" />
-          <datalist id="interviewer-accounts">
-            {interviewerAccounts.data?.map((a) => <option key={a.username} value={a.fullName} />)}
-          </datalist>
-        </Field>
+        <InterviewerPicker
+          name={interviewer}
+          username={interviewerUsername}
+          accounts={interviewerAccounts.data}
+          onChange={(n, u) => {
+            setInterviewer(n);
+            setInterviewerUsername(u);
+          }}
+        />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
@@ -291,6 +284,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
   const [time, setTime] = useState('10:00');
   const [duration, setDuration] = useState(60);
   const [interviewer, setInterviewer] = useState('');
+  const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
   const [remarks, setRemarks] = useState('');
   const [sendEmail, setSendEmail] = useState(true);
@@ -306,6 +300,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
       setDate('');
       setTime('10:00');
       setInterviewer('');
+      setInterviewerUsername(null);
       setRemarks('');
       setSendEmail(true);
       setError(null);
@@ -319,11 +314,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
   }, [q]);
 
   const settings = useQuery({ queryKey: ['comm-settings'], queryFn: () => api.get<CommSettings>('/communication/settings'), enabled: open });
-  const interviewerAccounts = useQuery({
-    queryKey: ['interviewer-accounts'],
-    queryFn: () => api.get<{ username: string; fullName: string }[]>('/interviewers'),
-    enabled: open,
-  });
+  const interviewerAccounts = useInterviewerAccounts(open);
   const list = useQuery({
     queryKey: ['group-picker', debounced, departmentId],
     queryFn: () => api.get<Page<CandidateListItem>>('/candidates', { q: debounced, departmentId, size: 50, sort: 'fullName', dir: 'asc' }),
@@ -353,6 +344,7 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
         scheduledAt: new Date(`${date}T${time}`).toISOString(),
         durationMinutes: duration,
         interviewer: interviewer.trim(),
+        interviewerUsername,
         mode,
         remarks: remarks.trim() || null,
         sendEmail,
@@ -505,12 +497,15 @@ export function GroupInterviewModal({ open, onClose }: { open: boolean; onClose:
         <Field label="Interview venue" className="sm:col-span-2" hint="Fixed venue from Settings → Communication.">
           <input className="input cursor-not-allowed opacity-80" readOnly value={settings.data?.defaultVenue ?? 'Loading…'} aria-readonly="true" />
         </Field>
-        <Field label="Interviewer *">
-          <input className="input" maxLength={150} list="group-interviewer-accounts" value={interviewer} onChange={(e) => setInterviewer(e.target.value)} placeholder="e.g. Ramesh Kumar" />
-          <datalist id="group-interviewer-accounts">
-            {interviewerAccounts.data?.map((a) => <option key={a.username} value={a.fullName} />)}
-          </datalist>
-        </Field>
+        <InterviewerPicker
+          name={interviewer}
+          username={interviewerUsername}
+          accounts={interviewerAccounts.data}
+          onChange={(n, u) => {
+            setInterviewer(n);
+            setInterviewerUsername(u);
+          }}
+        />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
@@ -645,15 +640,12 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
   const [initialWhen, setInitialWhen] = useState('');
   const [duration, setDuration] = useState(45);
   const [interviewer, setInterviewer] = useState('');
+  const [interviewerUsername, setInterviewerUsername] = useState<string | null>(null);
   const [mode, setMode] = useState<InterviewMode>('IN_PERSON');
   const [location, setLocation] = useState('');
   const [remarks, setRemarks] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const accounts = useQuery({
-    queryKey: ['interviewer-accounts'],
-    queryFn: () => api.get<{ username: string; fullName: string }[]>('/interviewers'),
-    enabled: !!interview,
-  });
+  const accounts = useInterviewerAccounts(!!interview);
 
   useEffect(() => {
     if (!interview) return;
@@ -662,11 +654,22 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
     setInitialWhen(local);
     setDuration(interview.durationMinutes);
     setInterviewer(interview.interviewer);
+    setInterviewerUsername(interview.interviewerUsername);
     setMode(interview.mode);
     setLocation(interview.location ?? '');
     setRemarks(interview.remarks ?? '');
     setError(null);
   }, [interview]);
+
+  // an interview saved with just a name: select the account that has exactly that name
+  useEffect(() => {
+    if (!interview || interview.interviewerUsername || !accounts.data) return;
+    const same = accounts.data.filter((a) => a.fullName.toLowerCase() === interview.interviewer.trim().toLowerCase());
+    if (same.length === 1) {
+      setInterviewer(same[0].fullName);
+      setInterviewerUsername(same[0].username);
+    }
+  }, [interview, accounts.data]);
 
   const moved = !!when && when !== initialWhen;
   const save = useMutation({
@@ -676,6 +679,7 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
         durationMinutes: duration,
         roundName: interview!.roundName === 'Interview' ? null : interview!.roundName,
         interviewer: interviewer.trim(),
+        interviewerUsername,
         mode,
         location: location.trim() || null,
         remarks: remarks.trim() || null,
@@ -720,12 +724,15 @@ export function EditInterviewModal({ interview, onClose }: { interview: Intervie
         <Field label="Date & time *" className="sm:col-span-2" hint={moved ? 'The date or time changed: send the invitation again after saving.' : undefined}>
           <input type="datetime-local" className="input" min={moved ? minDateTime() : undefined} max={maxDateTime()} value={when} onChange={(e) => setWhen(e.target.value)} />
         </Field>
-        <Field label="Interviewer *">
-          <input className="input" maxLength={150} list="edit-interviewer-accounts" value={interviewer} onChange={(e) => setInterviewer(e.target.value)} />
-          <datalist id="edit-interviewer-accounts">
-            {accounts.data?.map((a) => <option key={a.username} value={a.fullName} />)}
-          </datalist>
-        </Field>
+        <InterviewerPicker
+          name={interviewer}
+          username={interviewerUsername}
+          accounts={accounts.data}
+          onChange={(n, u) => {
+            setInterviewer(n);
+            setInterviewerUsername(u);
+          }}
+        />
         <Field label="Mode">
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
             {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
