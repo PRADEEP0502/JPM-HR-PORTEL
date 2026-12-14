@@ -85,13 +85,19 @@ public class CommunicationService {
 
             Kindly confirm your availability for the interview.
 
+            📞 Contact: 7825945863
+
             Best regards,
             {{HRSignature}}""";
     /** Same wording; the greeting, heading and labels are bold using WhatsApp's *text* formatting. */
     static final String DEFAULT_WHATSAPP_BODY = DEFAULT_EMAIL_BODY
             .replace("Dear {{CandidateName}},", "*Dear {{CandidateName}},*")
             .replace("\nInterview Details\n", "\n*Interview Details*\n")
-            .replaceAll("(?m)^(\\S+ )(Date|Time|Venue|Department|Company Location):", "$1*$2:*");
+            .replaceAll("(?m)^(\\S+ )(Date|Time|Venue|Department|Company Location|Contact):", "$1*$2:*");
+
+    /** The wording before the contact number was added. Live templates still on it are upgraded on start. */
+    static final String NO_CONTACT_EMAIL_BODY = DEFAULT_EMAIL_BODY.replace("📞 Contact: 7825945863\n\n", "");
+    static final String NO_CONTACT_WHATSAPP_BODY = DEFAULT_WHATSAPP_BODY.replace("📞 *Contact:* 7825945863\n\n", "");
 
     /** The first invitation wording, before the location link. Live templates still on it are upgraded on start. */
     static final String PREVIOUS_EMAIL_BODY = """
@@ -192,6 +198,8 @@ public class CommunicationService {
         TemplatePurpose invite = TemplatePurpose.INTERVIEW_INVITATION;
         upgradeUnchanged(invite, TemplateChannel.WHATSAPP, PREVIOUS_WHATSAPP_BODY, DEFAULT_WHATSAPP_BODY, null, "adds the company location link");
         upgradeUnchanged(invite, TemplateChannel.EMAIL, PREVIOUS_EMAIL_BODY, DEFAULT_EMAIL_BODY, null, "adds the company location link");
+        upgradeUnchanged(invite, TemplateChannel.WHATSAPP, NO_CONTACT_WHATSAPP_BODY, DEFAULT_WHATSAPP_BODY, null, "adds the contact number");
+        upgradeUnchanged(invite, TemplateChannel.EMAIL, NO_CONTACT_EMAIL_BODY, DEFAULT_EMAIL_BODY, null, "adds the contact number");
         DefaultTemplates.Wording joining = DefaultTemplates.ALL.get(TemplatePurpose.JOINING);
         for (String previous : DefaultTemplates.PREVIOUS_JOINING_BODIES) {
             String previousWhatsapp = new DefaultTemplates.Wording(null, previous).whatsappBody();
