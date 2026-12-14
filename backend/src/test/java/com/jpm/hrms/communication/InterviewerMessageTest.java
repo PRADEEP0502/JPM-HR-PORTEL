@@ -23,10 +23,10 @@ class InterviewerMessageTest {
         for (String round : new String[]{"HR", "AO round", "md"}) {
             String m = CommunicationService.interviewerMessage("Ravi", "Asha Kumar", "Clerk", round, "d", "t", 30, null, null, null, null, "HR Team");
             String key = round.substring(0, 2).toUpperCase();
-            assertThat(m).contains("*" + key + " round - what to cover*", "1. ").endsWith("HR Team");
+            assertThat(m).contains("*Questions for " + key + " to ask*", "1. ").endsWith("HR Team");
         }
         assertThat(CommunicationService.interviewerMessage("Ravi", "Asha", null, "Technical", "d", "t", 0, null, null, null, null, null))
-                .doesNotContain("what to cover");
+                .doesNotContain("Questions for");
     }
 
     @Test

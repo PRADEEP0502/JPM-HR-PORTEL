@@ -505,7 +505,7 @@ public class CommunicationService {
         if (StringUtils.hasText(where)) m.append("*Where:* ").append(where.trim()).append('\n');
         if (StringUtils.hasText(mapLink)) m.append("*Map:* ").append(mapLink.trim()).append('\n');
         InterviewQuestionGuide.forRound(round).ifPresent(g -> {
-            m.append("\n*").append(g.title()).append(" - what to cover*\n_").append(g.focus()).append("_\n");
+            m.append("\n*Questions for ").append(g.key()).append(" to ask*\n_").append(g.focus()).append("_\n");
             int n = 1;
             for (String q : g.questions()) m.append(n++).append(". ").append(q).append('\n');
         });
