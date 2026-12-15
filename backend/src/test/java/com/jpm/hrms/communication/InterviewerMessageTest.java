@@ -49,6 +49,9 @@ class InterviewerMessageTest {
                         "Accountant", "Data Entry", "Administrative Officer", "Receptionist", "HR");
         InterviewQuestionGuide.POSTS.forEach(p -> assertThat(p.questions()).hasSizeBetween(4, 6));
         InterviewQuestionGuide.GUIDES.forEach(g -> assertThat(g.questions()).hasSizeBetween(4, 6));
+        // the Tamil list matches the English list one to one
+        InterviewQuestionGuide.POSTS.forEach(p -> assertThat(p.questionsTa()).hasSameSizeAs(p.questions()).doesNotContain(""));
+        InterviewQuestionGuide.GUIDES.forEach(g -> assertThat(g.questionsTa()).hasSameSizeAs(g.questions()).doesNotContain(""));
     }
 
     @Test

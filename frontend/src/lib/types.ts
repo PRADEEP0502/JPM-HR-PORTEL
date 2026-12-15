@@ -155,8 +155,8 @@ export type NoteType = 'GENERAL' | 'CALL' | 'INTERVIEW' | 'REFERENCE';
 
 /** An HR note on a candidate (older servers send no type / reference / edit details). */
 export interface QuestionGuide {
-  rounds: { key: string; title: string; focus: string; questions: string[] }[];
-  posts: { post: string; questions: string[] }[];
+  rounds: { key: string; title: string; focus: string; questions: string[]; questionsTa: string[] }[];
+  posts: { post: string; questions: string[]; questionsTa: string[] }[];
 }
 
 export interface Remark {

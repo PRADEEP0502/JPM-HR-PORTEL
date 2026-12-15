@@ -14,7 +14,23 @@ import { isRestOfQuestion, matchQuestion, unsaidWords } from '../../lib/question
 const MAX_ANSWER = 700;
 const MAX_NOTE = 2000;
 
-type Item = { key: string; section: string; question: string };
+type Item = { key: string; section: string; question: string; questionTa: string };
+type QLang = 'both' | 'ta' | 'en';
+const QLANGS: { value: QLang; label: string }[] = [
+  { value: 'both', label: 'தமிழ் + English' },
+  { value: 'ta', label: 'தமிழ்' },
+  { value: 'en', label: 'English' },
+];
+const QLANG_KEY = 'hrms.questionLang';
+const savedQLang = (): QLang => {
+  try {
+    const v = localStorage.getItem(QLANG_KEY);
+    if (v === 'both' || v === 'ta' || v === 'en') return v;
+  } catch {
+    /* storage can be blocked */
+  }
+  return 'both';
+};
 
 const roundOf = (i: Interview | undefined) => /(?<![A-Za-z])(HR|AO|MD)(?![A-Za-z])/i.exec(i?.roundName ?? '')?.[1]?.toUpperCase();
 
@@ -78,6 +94,15 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
   const recent = useRef<{ key: string | null; before: string; text: string }[]>([]);
   const left = useRef<{ words: Set<string>; at: number } | null>(null);
   const [heardQuestion, setHeardQuestion] = useState<string | null>(null);
+  const [qlang, setQlang] = useState<QLang>(savedQLang);
+  const chooseQlang = (v: QLang) => {
+    setQlang(v);
+    try {
+      localStorage.setItem(QLANG_KEY, v);
+    } catch {
+      /* storage can be blocked */
+    }
+  };
 
   const setAll = (next: Record<string, string>) => {
     store.current = next;
@@ -117,8 +142,8 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
   const roundGuide = guide.data?.rounds.find((r) => r.key === round);
   const postGuide = guide.data?.posts.find((p) => position && p.post.toLowerCase() === position.trim().toLowerCase());
   const items: Item[] = useMemo(() => [
-    ...(roundGuide ? roundGuide.questions.map((q, i) => ({ key: `r${round}-${i}`, section: `${roundGuide.key} round`, question: q })) : []),
-    ...(postGuide ? postGuide.questions.map((q, i) => ({ key: `p-${i}`, section: `${postGuide.post} post`, question: q })) : []),
+    ...(roundGuide ? roundGuide.questions.map((q, i) => ({ key: `r${round}-${i}`, section: `${roundGuide.key} round`, question: q, questionTa: roundGuide.questionsTa?.[i] ?? '' })) : []),
+    ...(postGuide ? postGuide.questions.map((q, i) => ({ key: `p-${i}`, section: `${postGuide.post} post`, question: q, questionTa: postGuide.questionsTa?.[i] ?? '' })) : []),
   ], [roundGuide, postGuide, round]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -159,7 +184,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
     // is the last piece, or the last two or three pieces together, one of the questions?
     for (let k = 1; k <= recent.current.length; k++) {
       const tail = recent.current.slice(-k);
-      const idx = matchQuestion(tail.map((t) => t.text).join(' '), list.map((q) => q.question));
+      const idx = matchQuestion(tail.map((t) => t.text).join(' '), list.map((q) => q.question), list.map((q) => q.questionTa));
       if (idx < 0) continue;
       // take the question's words back out of the answer they were just written into
       const next = { ...store.current };
@@ -167,9 +192,9 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
         if (t.key) next[t.key] = t.before;
       });
       setAll(next);
-      left.current = { words: unsaidWords(tail.map((t) => t.text).join(' '), list[idx].question), at: Date.now() };
+      left.current = { words: unsaidWords(tail.map((t) => t.text).join(' '), list[idx].question, list[idx].questionTa), at: Date.now() };
       recent.current = [];
-      setHeardQuestion(list[idx].question);
+      setHeardQuestion(qlang === 'en' || !list[idx].questionTa ? list[idx].question : list[idx].questionTa);
       activate(list[idx].key);
       return;
     }
@@ -247,15 +272,21 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
             <p className="mt-2 flex items-start gap-1.5 text-[11px] text-ink-3">
               <Mic size={12} className="mt-0.5 shrink-0" />
               <span>
-                Press Speak, then ask the questions out loud in English. When you say a question from the list, it opens by itself and
-                what the candidate answers is written under it. You can also tap a question to open it.
+                Press Speak, then ask the questions out loud in Tamil or English. When you say a question from the list, it opens by itself and
+                what the candidate answers is written under it. Choose <strong>தமிழ்</strong> next to Speak when you ask and the candidate answers in Tamil.
+                You can also tap a question to open it.
               </span>
             </p>
             {heardQuestion && <p className="mt-1.5 rounded-lg bg-info/10 px-2.5 py-1.5 text-xs text-info" aria-live="polite">Heard the question: “{heardQuestion}”</p>}
           </div>
 
           <div className="mt-3 flex items-center justify-between">
-            <span className="text-[11px] text-ink-3">{answered} of {items.length} answered</span>
+            <span className="flex items-center gap-2">
+              <span className="text-[11px] text-ink-3">{answered} of {items.length} answered</span>
+              <select className="input w-auto py-1 text-[11px]" aria-label="Question language" value={qlang} onChange={(e) => chooseQlang(e.target.value as QLang)}>
+                {QLANGS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              </select>
+            </span>
             <span className="flex gap-1">
               <button type="button" className="btn-ghost px-2 py-1 text-[11px]" onClick={() => setOpen(new Set(items.map((i) => i.key)))}>Open all</button>
               <button type="button" className="btn-ghost px-2 py-1 text-[11px]" onClick={() => { setOpen(new Set()); setActive(null); }}>Close all</button>
@@ -282,7 +313,14 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
                     >
                       <span className="mt-0.5 text-xs font-semibold text-ink-3">{n + 1}.</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-ink">{it.question}</span>
+                        {qlang !== 'en' && it.questionTa ? (
+                          <>
+                            <span className="block text-sm font-medium text-ink">{it.questionTa}</span>
+                            {qlang === 'both' && <span className="block text-xs text-ink-3">{it.question}</span>}
+                          </>
+                        ) : (
+                          <span className="block text-sm font-medium text-ink">{it.question}</span>
+                        )}
                         {!isOpen && text.trim() && <span className="mt-0.5 block truncate text-xs text-ink-3">{text}</span>}
                       </span>
                       {text.trim() && <Check size={14} className="mt-0.5 shrink-0 text-good" aria-label="Answered" />}
