@@ -517,6 +517,11 @@ public class CommunicationService {
             int n = 1;
             for (String q : g.questions()) m.append(n++).append(". ").append(q).append('\n');
         });
+        InterviewQuestionGuide.forPost(position).ifPresent(g -> {
+            m.append("\n*Questions for the ").append(g.post()).append(" post*\n");
+            int n = 1;
+            for (String q : g.questions()) m.append(n++).append(". ").append(q).append('\n');
+        });
         if (StringUtils.hasText(signature)) m.append('\n').append(signature.trim());
         return m.toString().stripTrailing();
     }

@@ -1,6 +1,7 @@
 package com.jpm.hrms.communication;
 
 import com.jpm.hrms.interview.Interview;
+import com.jpm.hrms.interview.InterviewQuestionGuide;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +28,27 @@ class InterviewerMessageTest {
         }
         assertThat(CommunicationService.interviewerMessage("Ravi", "Asha", null, "Technical", "d", "t", 0, null, null, null, null, null))
                 .doesNotContain("Questions for");
+    }
+
+    @Test
+    void addsTheQuestionsForThePost() {
+        String m = CommunicationService.interviewerMessage("Ravi", "Asha Kumar", "Data Entry", "AO round", "d", "t", 30, null, null, null, null, "HR Team");
+        assertThat(m).contains("*Questions for AO to ask*", "*Questions for the Data Entry post*", "typing speed").endsWith("HR Team");
+        // no round chosen: still the post questions
+        assertThat(CommunicationService.interviewerMessage("Ravi", "Asha", "electrician", null, "d", "t", 0, null, null, null, null, null))
+                .contains("*Questions for the Electrician post*").doesNotContain("to ask");
+        // a position that is not one of the posts adds nothing
+        assertThat(CommunicationService.interviewerMessage("Ravi", "Asha", "Office", null, "d", "t", 0, null, null, null, null, null))
+                .doesNotContain("Questions for");
+    }
+
+    @Test
+    void everyPostHasItsOwnShortQuestionList() {
+        assertThat(InterviewQuestionGuide.POSTS).extracting(InterviewQuestionGuide.PostGuide::post)
+                .containsExactlyInAnyOrder("Machine Operator", "Helper", "Supervisor", "QC Inspector", "Lab Assistant", "Electrician",
+                        "Accountant", "Data Entry", "Administrative Officer", "Receptionist", "HR");
+        InterviewQuestionGuide.POSTS.forEach(p -> assertThat(p.questions()).hasSizeBetween(4, 6));
+        InterviewQuestionGuide.GUIDES.forEach(g -> assertThat(g.questions()).hasSizeBetween(4, 6));
     }
 
     @Test
