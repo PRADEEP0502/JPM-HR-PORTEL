@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Check, ClipboardList, ChevronRight } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, ChevronRight, Mic } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useToast } from '../../lib/toast';
 import type { Interview, QuestionGuide } from '../../lib/types';
@@ -9,6 +9,7 @@ import { fmtDateTime } from '../../lib/format';
 import { Spinner } from '../ui/States';
 import { DictationButton } from '../ui/DictationButton';
 import { appendDictation } from '../../lib/dictation';
+import { isRestOfQuestion, matchQuestion, unsaidWords } from '../../lib/questionMatch';
 
 const MAX_ANSWER = 700;
 const MAX_NOTE = 2000;
@@ -48,9 +49,10 @@ export function buildNotes(title: string, items: Item[], answers: Record<string,
 }
 
 /**
- * Interview Q&A on the candidate's profile: the questions for the round and for the post, and one microphone. Pick a
- * question, switch the microphone on and speak: the words are typed under that question. Move to the next question
- * and keep talking. Saving puts every answered question into the notes as an Interview note.
+ * Interview Q&A on the candidate's profile: the questions for the round and for the post, and one microphone.
+ * Switch the microphone on and ask the questions out loud: when the interviewer says a question from the list, that
+ * question opens and what the candidate says next is written under it. A question can also be tapped to open it.
+ * Each question opens and closes. Saving puts every answered question into the notes as an Interview note.
  */
 export function InterviewQA({ candidateId, position, interviews, focus, onSaved }: {
   candidateId: number;
@@ -66,16 +68,46 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
   const chosen = interviews.find((i) => i.id === interviewId);
   const [round, setRound] = useState(() => roundKey(defaultInterview(interviews)));
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const store = useRef<Record<string, string>>({});
   const [active, setActive] = useState<string | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
   const [stopToken, setStopToken] = useState(0);
   const activeRef = useRef<string | null>(null);
   activeRef.current = active;
+  // the last few pieces of speech, so a question that arrived in two pieces can be taken back out of an answer
+  const recent = useRef<{ key: string | null; before: string; text: string }[]>([]);
+  const left = useRef<{ words: Set<string>; at: number } | null>(null);
+  const [heardQuestion, setHeardQuestion] = useState<string | null>(null);
+
+  const setAll = (next: Record<string, string>) => {
+    store.current = next;
+    setAnswers(next);
+  };
+  const activate = (key: string | null) => {
+    setActive(key);
+    if (key) setOpen((p) => new Set(p).add(key));
+  };
+  const toggle = (key: string) => {
+    if (open.has(key)) {
+      setOpen((p) => {
+        const n = new Set(p);
+        n.delete(key);
+        return n;
+      });
+      if (active === key) setActive(null);
+    } else {
+      activate(key);
+    }
+  };
 
   const pick = (id: number | null) => {
     setInterviewId(id);
     const iv = interviews.find((i) => i.id === id);
     if (iv) setRound(roundKey(iv));
     setActive(null);
+    setOpen(new Set());
+    recent.current = [];
+    left.current = null;
   };
   useEffect(() => {
     if (focus) pick(focus.id);
@@ -88,6 +120,8 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
     ...(roundGuide ? roundGuide.questions.map((q, i) => ({ key: `r${round}-${i}`, section: `${roundGuide.key} round`, question: q })) : []),
     ...(postGuide ? postGuide.questions.map((q, i) => ({ key: `p-${i}`, section: `${postGuide.post} post`, question: q })) : []),
   ], [roundGuide, postGuide, round]);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   const answered = items.filter((i) => (answers[i.key] ?? '').trim()).length;
   const title = `Interview Q&A - ${roundGuide ? roundGuide.title : 'questions'}${postGuide ? `, ${postGuide.post} post` : ''}`
@@ -95,29 +129,65 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
 
   const save = useMutation({
     mutationFn: async () => {
-      for (const remark of buildNotes(title, items, answers)) {
+      for (const remark of buildNotes(title, items, store.current)) {
         await api.post(`/candidates/${candidateId}/remarks`, { type: 'INTERVIEW', referenceNo: null, remark });
       }
     },
     onSuccess: () => {
       toast('success', 'Interview questions and answers saved in the notes');
       setStopToken((n) => n + 1);
-      setAnswers({});
+      setAll({});
       setActive(null);
+      setOpen(new Set());
+      recent.current = [];
+      left.current = null;
       onSaved();
     },
     onError: (e) => toast('error', e.message),
   });
 
+  /** Each finished piece of speech is either the interviewer asking one of the questions, or part of an answer. */
   const onSpoken = (spoken: string, lang: Parameters<typeof appendDictation>[2]) => {
+    const list = itemsRef.current;
+    // the speech service often cuts a question in two: the second half is not an answer
+    if (left.current && Date.now() - left.current.at < 5000 && isRestOfQuestion(spoken, left.current.words)) {
+      left.current = { words: left.current.words, at: Date.now() };
+      return;
+    }
     const key = activeRef.current;
-    if (!key) return;
-    setAnswers((prev) => ({ ...prev, [key]: appendDictation(prev[key] ?? '', spoken, lang, MAX_ANSWER) }));
+    recent.current = [...recent.current, { key, before: key ? store.current[key] ?? '' : '', text: spoken }].slice(-3);
+    // is the last piece, or the last two or three pieces together, one of the questions?
+    for (let k = 1; k <= recent.current.length; k++) {
+      const tail = recent.current.slice(-k);
+      const idx = matchQuestion(tail.map((t) => t.text).join(' '), list.map((q) => q.question));
+      if (idx < 0) continue;
+      // take the question's words back out of the answer they were just written into
+      const next = { ...store.current };
+      [...tail].reverse().forEach((t) => {
+        if (t.key) next[t.key] = t.before;
+      });
+      setAll(next);
+      left.current = { words: unsaidWords(tail.map((t) => t.text).join(' '), list[idx].question), at: Date.now() };
+      recent.current = [];
+      setHeardQuestion(list[idx].question);
+      activate(list[idx].key);
+      return;
+    }
+    if (!key) return; // spoken before any question: nothing to write it under
+    setAll({ ...store.current, [key]: appendDictation(store.current[key] ?? '', spoken, lang, MAX_ANSWER) });
   };
 
   const next = () => {
     const idx = items.findIndex((i) => i.key === active);
-    setActive(items[Math.min(items.length - 1, idx + 1)]?.key ?? null);
+    const target = items[Math.min(items.length - 1, idx + 1)]?.key ?? null;
+    if (active && target !== active) {
+      setOpen((p) => {
+        const n = new Set(p);
+        n.delete(active);
+        return n;
+      });
+    }
+    activate(target);
   };
 
   let lastSection = '';
@@ -152,7 +222,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
             type="button"
             role="radio"
             aria-checked={round === r.key}
-            onClick={() => { setRound(r.key); setActive(null); }}
+            onClick={() => { setRound(r.key); setActive(null); setOpen(new Set()); recent.current = []; }}
             className={clsx('rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 transition',
               round === r.key ? 'bg-violet/15 text-violet ring-violet/30' : 'bg-panel text-ink-3 ring-line hover:text-ink')}
           >
@@ -174,38 +244,68 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
         <>
           <div className="mt-4 rounded-xl border border-line bg-card p-3">
             <DictationButton stopToken={stopToken} onText={onSpoken} />
-            <p className="mt-2 text-[11px] text-ink-3">
-              {active ? 'Speaking now types under the highlighted question. Tap another question, or Next, to move on; the microphone stays on.'
-                : 'Tap a question first, then press Speak. The words are typed under that question.'}
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-ink-3">
+              <Mic size={12} className="mt-0.5 shrink-0" />
+              <span>
+                Press Speak, then ask the questions out loud in English. When you say a question from the list, it opens by itself and
+                what the candidate answers is written under it. You can also tap a question to open it.
+              </span>
             </p>
+            {heardQuestion && <p className="mt-1.5 rounded-lg bg-info/10 px-2.5 py-1.5 text-xs text-info" aria-live="polite">Heard the question: “{heardQuestion}”</p>}
           </div>
 
-          <ol className="mt-3 space-y-2">
+          <div className="mt-3 flex items-center justify-between">
+            <span className="text-[11px] text-ink-3">{answered} of {items.length} answered</span>
+            <span className="flex gap-1">
+              <button type="button" className="btn-ghost px-2 py-1 text-[11px]" onClick={() => setOpen(new Set(items.map((i) => i.key)))}>Open all</button>
+              <button type="button" className="btn-ghost px-2 py-1 text-[11px]" onClick={() => { setOpen(new Set()); setActive(null); }}>Close all</button>
+            </span>
+          </div>
+
+          <ol className="mt-2 space-y-2">
             {items.map((it, n) => {
               const showSection = it.section !== lastSection;
               lastSection = it.section;
               const on = active === it.key;
+              const isOpen = open.has(it.key);
+              const text = answers[it.key] ?? '';
               return (
                 <li key={it.key}>
                   {showSection && <p className="mb-1.5 mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-2">{it.section}</p>}
-                  <div className={clsx('rounded-xl border px-3 py-2.5 transition', on ? 'border-info bg-info/5' : 'border-line/60 bg-card')}>
-                    <button type="button" className="flex w-full items-start gap-2 text-left" onClick={() => setActive(it.key)} aria-pressed={on}>
+                  <div className={clsx('rounded-xl border transition', on ? 'border-info bg-info/5' : 'border-line/60 bg-card')}>
+                    <button
+                      type="button"
+                      className="flex w-full items-start gap-2 px-3 py-2.5 text-left"
+                      onClick={() => toggle(it.key)}
+                      aria-expanded={isOpen}
+                      aria-label={`Question ${n + 1}: ${it.question}`}
+                    >
                       <span className="mt-0.5 text-xs font-semibold text-ink-3">{n + 1}.</span>
-                      <span className="text-sm font-medium text-ink">{it.question}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-ink">{it.question}</span>
+                        {!isOpen && text.trim() && <span className="mt-0.5 block truncate text-xs text-ink-3">{text}</span>}
+                      </span>
+                      {text.trim() && <Check size={14} className="mt-0.5 shrink-0 text-good" aria-label="Answered" />}
+                      {on && <span className="mt-1 h-2 w-2 shrink-0 animate-pulse rounded-full bg-bad" title="The answer is written here" />}
+                      <ChevronDown size={15} className={clsx('mt-0.5 shrink-0 text-ink-3 transition', isOpen && 'rotate-180')} />
                     </button>
-                    <textarea
-                      className="input mt-2 min-h-[56px] text-sm"
-                      maxLength={MAX_ANSWER}
-                      placeholder="Answer (speak or type)…"
-                      aria-label={`Answer ${n + 1}`}
-                      value={answers[it.key] ?? ''}
-                      onFocus={() => setActive(it.key)}
-                      onChange={(e) => setAnswers((p) => ({ ...p, [it.key]: e.target.value }))}
-                    />
-                    {on && (
-                      <button type="button" className="btn-ghost mt-1 px-2 py-1 text-xs" onClick={next}>
-                        Next question <ChevronRight size={13} />
-                      </button>
+                    {isOpen && (
+                      <div className="px-3 pb-2.5">
+                        <textarea
+                          className="input min-h-[56px] text-sm"
+                          maxLength={MAX_ANSWER}
+                          placeholder="Answer (speak or type)…"
+                          aria-label={`Answer ${n + 1}`}
+                          value={text}
+                          onFocus={() => setActive(it.key)}
+                          onChange={(e) => setAll({ ...store.current, [it.key]: e.target.value })}
+                        />
+                        {on && (
+                          <button type="button" className="btn-ghost mt-1 px-2 py-1 text-xs" onClick={next}>
+                            Next question <ChevronRight size={13} />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </li>
@@ -214,7 +314,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
           </ol>
 
           <div className="mt-4 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-ink-3">{answered} of {items.length} answered. Only answered questions are saved.</span>
+            <span className="text-[11px] text-ink-3">Only answered questions are saved.</span>
             <button className="btn-primary" disabled={answered === 0 || save.isPending} onClick={() => save.mutate()}>
               {save.isPending ? <Spinner size={14} /> : <Check size={14} />} Save to notes
             </button>
