@@ -45,6 +45,7 @@ import { DeleteInterviewModal, EditInterviewModal, InterviewStatusModal, Schedul
 import { CommunicationDialog, CommunicationHistory, useCallAction, type Tab } from '../components/communication/Communication';
 import { emailProblem, phoneProblem } from '../lib/contact';
 import { NotesPanel } from '../components/candidate/NotesPanel';
+import { InterviewQA } from '../components/candidate/InterviewQA';
 import { AadhaarBadge, AadhaarPanel } from '../components/candidate/AadhaarPanel';
 
 type Row = [string, ReactNode | null | undefined];
@@ -570,6 +571,8 @@ export default function CandidateProfilePage() {
             )}
             <p className="mt-2 text-xs text-ink-3">PDF, Word, JPG or PNG up to 10 MB (Aadhaar: PDF or photo only). Files are checked and kept in private storage; uploads, views, downloads and deletions are logged.</p>
           </section>
+
+          <InterviewQA candidateId={c.id} position={c.position} interviews={c.interviews ?? []} onSaved={invalidate} />
 
           <NotesPanel candidateId={c.id} notes={c.remarks} onChanged={invalidate} />
 

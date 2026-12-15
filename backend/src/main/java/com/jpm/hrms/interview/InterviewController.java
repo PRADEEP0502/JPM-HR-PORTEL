@@ -49,6 +49,14 @@ public class InterviewController {
         return service.list(scope, q, from, to, page, size);
     }
 
+    /** The round (HR, AO, MD) and post question lists, for the Interview Q&amp;A on the candidate's profile. */
+    @GetMapping("/question-guide")
+    public QuestionGuideResponse questionGuide() {
+        return new QuestionGuideResponse(InterviewQuestionGuide.GUIDES, InterviewQuestionGuide.POSTS);
+    }
+
+    public record QuestionGuideResponse(List<InterviewQuestionGuide.Guide> rounds, List<InterviewQuestionGuide.PostGuide> posts) {}
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public InterviewResponse schedule(@Valid @RequestBody ScheduleRequest req, Authentication auth) {
