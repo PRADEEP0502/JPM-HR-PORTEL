@@ -135,6 +135,7 @@ export default function CandidateProfilePage() {
   const [viewing, setViewing] = useState<ViewTarget | null>(null);
   const [scheduling, setScheduling] = useState(false);
   const [interviewEdit, setInterviewEdit] = useState<Interview | null>(null);
+  const [qaFocus, setQaFocus] = useState<{ id: number; n: number } | null>(null);
   const [interviewDetails, setInterviewDetails] = useState<Interview | null>(null);
   const [interviewDelete, setInterviewDelete] = useState<Interview | null>(null);
   const [contact, setContact] = useState<Tab | null>(null);
@@ -411,6 +412,15 @@ export default function CandidateProfilePage() {
                         )}
                       </div>
                       <InterviewPill status={i.status} />
+                      <button
+                        className="btn-ghost px-2 py-1 text-xs"
+                        onClick={() => {
+                          setQaFocus((p) => ({ id: i.id, n: (p?.n ?? 0) + 1 }));
+                          document.getElementById('interview-qa')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                      >
+                        Questions
+                      </button>
                       {active && <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setInterviewEdit(i)}>Update</button>}
                       {active && <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setInterviewDetails(i)}>Edit</button>}
                       <button className="btn-ghost px-2 py-1 text-xs hover:text-bad" onClick={() => setInterviewDelete(i)}>Delete</button>
@@ -572,7 +582,7 @@ export default function CandidateProfilePage() {
             <p className="mt-2 text-xs text-ink-3">PDF, Word, JPG or PNG up to 10 MB (Aadhaar: PDF or photo only). Files are checked and kept in private storage; uploads, views, downloads and deletions are logged.</p>
           </section>
 
-          <InterviewQA candidateId={c.id} position={c.position} interviews={c.interviews ?? []} onSaved={invalidate} />
+          <InterviewQA candidateId={c.id} position={c.position} interviews={c.interviews ?? []} focus={qaFocus} onSaved={invalidate} />
 
           <NotesPanel candidateId={c.id} notes={c.remarks} onChanged={invalidate} />
 
