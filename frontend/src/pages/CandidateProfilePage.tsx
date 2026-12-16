@@ -46,6 +46,7 @@ import { CommunicationDialog, CommunicationHistory, useCallAction, type Tab } fr
 import { emailProblem, phoneProblem } from '../lib/contact';
 import { NotesPanel } from '../components/candidate/NotesPanel';
 import { InterviewQA } from '../components/candidate/InterviewQA';
+import { InterviewReports } from '../components/candidate/InterviewReports';
 import { AadhaarBadge, AadhaarPanel } from '../components/candidate/AadhaarPanel';
 
 type Row = [string, ReactNode | null | undefined];
@@ -583,6 +584,8 @@ export default function CandidateProfilePage() {
           </section>
 
           <InterviewQA candidateId={c.id} position={c.position} interviews={c.interviews ?? []} focus={qaFocus} onSaved={invalidate} />
+
+          <InterviewReports candidateId={c.id} />
 
           <NotesPanel candidateId={c.id} notes={c.remarks} onChanged={invalidate} />
 

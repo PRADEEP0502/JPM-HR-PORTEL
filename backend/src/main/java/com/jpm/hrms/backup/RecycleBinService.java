@@ -37,7 +37,7 @@ public class RecycleBinService {
     public static final Duration KEEP = Duration.ofDays(30);
     /** Collections that hang off a candidate through their candidateId field, restored after the candidates. */
     static final List<String> LINKED = List.of("interviews", "hr_remarks", "recruitment_status_history",
-            "profile_rating_history", "communications", "candidate_documents");
+            "profile_rating_history", "communications", "candidate_documents", "interview_reports");
 
     public record Batch(String id, Instant deletedAt, String deletedBy, Instant expiresAt, int candidates, List<String> names) {
     }

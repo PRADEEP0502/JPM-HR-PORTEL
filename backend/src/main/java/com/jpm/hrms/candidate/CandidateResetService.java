@@ -22,6 +22,7 @@ public class CandidateResetService {
     private final CandidateRepository candidates;
     private final InterviewRepository interviews;
     private final HrRemarkRepository remarks;
+    private final com.jpm.hrms.interview.InterviewReportRepository interviewReports;
     private final StatusChangeRepository statusHistory;
     private final RatingChangeRepository ratingHistory;
     private final CommunicationRepository communications;
@@ -34,7 +35,9 @@ public class CandidateResetService {
                                  StatusChangeRepository statusHistory, RatingChangeRepository ratingHistory,
                                  CommunicationRepository communications, CandidateDocumentRepository documents,
                                  IgnoredRowRepository ignoredRows, AuditService audit,
-                                 com.jpm.hrms.backup.RecycleBinService recycleBin) {
+                                 com.jpm.hrms.backup.RecycleBinService recycleBin,
+                                 com.jpm.hrms.interview.InterviewReportRepository interviewReports) {
+        this.interviewReports = interviewReports;
         this.recycleBin = recycleBin;
         this.candidates = candidates;
         this.interviews = interviews;
@@ -61,6 +64,7 @@ public class CandidateResetService {
         communications.deleteByCandidateIdIn(ids);
         interviews.deleteByCandidateIdIn(ids);
         remarks.deleteByCandidateIdIn(ids);
+        interviewReports.deleteByCandidateIdIn(ids);
         statusHistory.deleteByCandidateIdIn(ids);
         ratingHistory.deleteByCandidateIdIn(ids);
         documents.deleteByCandidateIdIn(ids);

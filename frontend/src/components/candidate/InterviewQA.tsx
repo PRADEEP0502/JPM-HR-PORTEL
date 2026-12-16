@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Check, ChevronDown, ClipboardList, ChevronRight, Mic } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -12,7 +12,6 @@ import { appendDictation } from '../../lib/dictation';
 import { isRestOfQuestion, matchQuestion, unsaidWords } from '../../lib/questionMatch';
 
 const MAX_ANSWER = 700;
-const MAX_NOTE = 2000;
 
 type Item = { key: string; section: string; question: string; questionTa: string };
 type QLang = 'both' | 'ta' | 'en';
@@ -45,30 +44,22 @@ export function defaultInterview(interviews: Interview[]): Interview | undefined
 /** The round (HR, AO or MD) of an interview; "HR" when the interview has no round set. */
 export const roundKey = (i: Interview | undefined | null) => roundOf(i ?? undefined) ?? 'HR';
 
-/** The Q&A as note text: only the questions that were answered. Split into parts that fit the note limit. */
-export function buildNotes(title: string, items: Item[], answers: Record<string, string>): string[] {
-  const blocks = items
+/** The questions that were answered, with their answers, for the report. */
+export function buildEntries(items: Item[], answers: Record<string, string>): { question: string; questionTa: string | null; answer: string }[] {
+  return items
     .filter((i) => (answers[i.key] ?? '').trim())
-    .map((i, n) => `Q${n + 1}. ${i.question}\nA: ${answers[i.key].trim()}`);
-  const parts: string[] = [];
-  let cur = '';
-  for (const b of blocks) {
-    const head = parts.length === 0 && !cur ? `${title}\n\n` : '';
-    if (cur && (cur + '\n\n' + b).length > MAX_NOTE - 40) {
-      parts.push(cur);
-      cur = '';
-    }
-    cur = cur ? `${cur}\n\n${b}` : `${head}${b}`;
-  }
-  if (cur) parts.push(cur);
-  return parts.length > 1 ? parts.map((p, i) => `${p}\n(Part ${i + 1} of ${parts.length})`) : parts;
+    .map((i) => ({ question: i.question, questionTa: i.questionTa || null, answer: answers[i.key].trim() }));
 }
+
+/** The summary box is kept with the answers under this key, so the microphone can write into it like into a question. */
+const SUMMARY = '__summary';
 
 /**
  * Interview Q&A on the candidate's profile: the questions for the round and for the post, and one microphone.
  * Switch the microphone on and ask the questions out loud: when the interviewer says a question from the list, that
  * question opens and what the candidate says next is written under it. A question can also be tapped to open it.
- * Each question opens and closes. Saving puts every answered question into the notes as an Interview note.
+ * Each question opens and closes. Saving makes an Interview report (the answered questions and a summary), which is
+ * listed under "Interview reports" on the profile.
  */
 export function InterviewQA({ candidateId, position, interviews, focus, onSaved }: {
   candidateId: number;
@@ -79,6 +70,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
   onSaved: () => void;
 }) {
   const toast = useToast();
+  const queryClient = useQueryClient();
   const guide = useQuery({ queryKey: ['question-guide'], queryFn: () => api.get<QuestionGuide>('/interviews/question-guide'), staleTime: 3_600_000 });
   const [interviewId, setInterviewId] = useState<number | null>(() => defaultInterview(interviews)?.id ?? null);
   const chosen = interviews.find((i) => i.id === interviewId);
@@ -149,17 +141,21 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
   itemsRef.current = items;
 
   const answered = items.filter((i) => (answers[i.key] ?? '').trim()).length;
-  const title = `Interview Q&A - ${roundGuide ? roundGuide.title : 'questions'}${postGuide ? `, ${postGuide.post} post` : ''}`
-    + (chosen ? `\nInterview: ${fmtDateTime(chosen.scheduledAt)} with ${chosen.interviewer}` : '');
 
   const save = useMutation({
-    mutationFn: async () => {
-      for (const remark of buildNotes(title, items, store.current)) {
-        await api.post(`/candidates/${candidateId}/remarks`, { type: 'INTERVIEW', referenceNo: null, remark });
-      }
-    },
+    mutationFn: () =>
+      api.post(`/candidates/${candidateId}/interview-reports`, {
+        interviewId: chosen?.id ?? null,
+        interviewLabel: chosen ? `${fmtDateTime(chosen.scheduledAt)} with ${chosen.interviewer}` : null,
+        round: roundGuide?.title ?? null,
+        post: postGuide?.post ?? null,
+        summary: (store.current[SUMMARY] ?? '').trim() || null,
+        totalQuestions: items.length,
+        entries: buildEntries(items, store.current),
+      }),
     onSuccess: () => {
-      toast('success', 'Interview questions and answers saved in the notes');
+      toast('success', 'Interview report saved. See it under Interview reports.');
+      void queryClient.invalidateQueries({ queryKey: ['interview-reports', candidateId] });
       setStopToken((n) => n + 1);
       setAll({});
       setActive(null);
@@ -199,7 +195,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
       return;
     }
     if (!key) return; // spoken before any question: nothing to write it under
-    setAll({ ...store.current, [key]: appendDictation(store.current[key] ?? '', spoken, lang, MAX_ANSWER) });
+    setAll({ ...store.current, [key]: appendDictation(store.current[key] ?? '', spoken, lang, key === SUMMARY ? 1500 : MAX_ANSWER) });
   };
 
   const next = () => {
@@ -351,10 +347,25 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
             })}
           </ol>
 
+          <div className={clsx('mt-4 rounded-xl border px-3 py-2.5 transition', active === SUMMARY ? 'border-info bg-info/5' : 'border-line/60 bg-card')}>
+            <label className="block">
+              <span className="label">Summary of the interview (optional)</span>
+              <textarea
+                className="input min-h-[64px] text-sm"
+                maxLength={1500}
+                placeholder="Overall: strengths, concerns, result. You can speak this too: tap here, then press Speak."
+                aria-label="Summary"
+                value={answers[SUMMARY] ?? ''}
+                onFocus={() => setActive(SUMMARY)}
+                onChange={(e) => setAll({ ...store.current, [SUMMARY]: e.target.value })}
+              />
+            </label>
+          </div>
+
           <div className="mt-4 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-ink-3">Only answered questions are saved.</span>
-            <button className="btn-primary" disabled={answered === 0 || save.isPending} onClick={() => save.mutate()}>
-              {save.isPending ? <Spinner size={14} /> : <Check size={14} />} Save to notes
+            <span className="text-[11px] text-ink-3">Only the answered questions go into the report. It is saved under Interview reports.</span>
+            <button className="btn-primary" disabled={(answered === 0 && !(answers[SUMMARY] ?? '').trim()) || save.isPending} onClick={() => save.mutate()}>
+              {save.isPending ? <Spinner size={14} /> : <Check size={14} />} Save report
             </button>
           </div>
         </>

@@ -154,6 +154,26 @@ export interface Interview {
 export type NoteType = 'GENERAL' | 'CALL' | 'INTERVIEW' | 'REFERENCE';
 
 /** An HR note on a candidate (older servers send no type / reference / edit details). */
+export interface InterviewReportEntry {
+  question: string;
+  questionTa: string | null;
+  answer: string;
+}
+
+export interface InterviewReport {
+  id: number;
+  interviewId: number | null;
+  interviewLabel: string | null;
+  round: string | null;
+  post: string | null;
+  summary: string | null;
+  entries: InterviewReportEntry[];
+  answered: number;
+  totalQuestions: number;
+  author: string;
+  createdAt: string;
+}
+
 export interface QuestionGuide {
   rounds: { key: string; title: string; focus: string; questions: string[]; questionsTa: string[] }[];
   posts: { post: string; questions: string[]; questionsTa: string[] }[];

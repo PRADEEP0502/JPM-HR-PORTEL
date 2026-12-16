@@ -85,6 +85,7 @@ public class DemoDataService {
     private final DepartmentRepository departments;
     private final InterviewRepository interviews;
     private final HrRemarkRepository remarks;
+    private final com.jpm.hrms.interview.InterviewReportRepository interviewReports;
     private final CandidateDocumentRepository documents;
     private final AppUserRepository users;
     private final InterviewService interviewService;
@@ -102,7 +103,8 @@ public class DemoDataService {
                            AppUserRepository users, InterviewService interviewService, PasswordEncoder encoder,
                            AuditService audit, CommunicationRepository communications,
                            StatusChangeRepository statusHistory, RatingChangeRepository ratingHistory, FileStorages storages,
-                           Clock clock, ZoneId businessZone) {
+                           Clock clock, ZoneId businessZone, com.jpm.hrms.interview.InterviewReportRepository interviewReports) {
+        this.interviewReports = interviewReports;
         this.storages = storages;
         this.statusHistory = statusHistory;
         this.ratingHistory = ratingHistory;
@@ -375,6 +377,7 @@ public class DemoDataService {
         communications.deleteByCandidateIdIn(ids);
         interviews.deleteByCandidateIdIn(ids);
         remarks.deleteByCandidateIdIn(ids);
+        interviewReports.deleteByCandidateIdIn(ids);
         statusHistory.deleteByCandidateIdIn(ids);
         ratingHistory.deleteByCandidateIdIn(ids);
         documents.deleteByCandidateIdIn(ids);
