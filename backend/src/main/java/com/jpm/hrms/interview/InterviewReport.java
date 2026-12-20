@@ -60,6 +60,12 @@ public class InterviewReport implements SequencedEntity {
         this.createdAt = Instant.now();
     }
 
+    /** Corrects the answers and the summary; the questions, the author and the date stay as they were. */
+    public void correct(String summary, List<Entry> entries) {
+        this.summary = summary;
+        this.entries = entries;
+    }
+
     public Long getId() { return id; }
     @Override
     public void assignId(Long id) { this.id = id; }

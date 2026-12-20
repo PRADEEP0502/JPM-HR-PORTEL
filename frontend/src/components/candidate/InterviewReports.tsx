@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { ChevronDown, FileText, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, FileText, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useToast } from '../../lib/toast';
@@ -11,7 +11,8 @@ import { Spinner } from '../ui/States';
 
 /**
  * The interview reports saved from the Q&A: each one is a short card (when, which round and post, who, how many
- * questions were answered, the summary). Click a report to open the questions and answers.
+ * questions were answered, the summary). Click a report to open the questions and answers. Its author or an
+ * administrator can correct the answers and the summary.
  */
 export function InterviewReports({ candidateId }: { candidateId: number }) {
   const toast = useToast();
@@ -25,6 +26,18 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
     mutationFn: (id: number) => api.del(`/candidates/${candidateId}/interview-reports/${id}`),
     onSuccess: () => {
       toast('success', 'Report deleted');
+      void queryClient.invalidateQueries({ queryKey: key });
+    },
+    onError: (e) => toast('error', e.message),
+  });
+
+  const [draft, setDraft] = useState<{ id: number; summary: string; answers: string[] } | null>(null);
+  const edit = useMutation({
+    mutationFn: (d: { id: number; summary: string; answers: string[] }) =>
+      api.put(`/candidates/${candidateId}/interview-reports/${d.id}`, { summary: d.summary, answers: d.answers }),
+    onSuccess: () => {
+      toast('success', 'Report updated');
+      setDraft(null);
       void queryClient.invalidateQueries({ queryKey: key });
     },
     onError: (e) => toast('error', e.message),
@@ -45,14 +58,15 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
       {list.data && reports.length === 0 && (
         <div className="rounded-xl border border-dashed border-line/70 p-6 text-center">
           <FileText size={20} className="mx-auto text-ink-3" />
-          <p className="mt-1.5 text-xs text-ink-3">No reports yet. Answer the questions above and press Save report.</p>
+          <p className="mt-1.5 text-xs text-ink-3">No reports yet. Ask the questions above with the microphone on, then press Save report.</p>
         </div>
       )}
 
       <ul className="space-y-2.5">
         {reports.map((r) => {
           const isOpen = openId === r.id;
-          const canDelete = isAdmin || r.author === user?.username;
+          const editing = draft?.id === r.id ? draft : null;
+          const canChange = isAdmin || r.author === user?.username;
           const heading = [r.round, r.post ? `${r.post} post` : null].filter(Boolean).join(' · ') || 'Interview report';
           return (
             <li key={r.id} className="rounded-xl border border-line/60 bg-card">
@@ -85,15 +99,66 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                     <ol className="space-y-3">
                       {r.entries.map((e, n) => (
                         <li key={n} className="text-sm">
-                          <p className="font-medium text-ink"><span className="text-ink-3">{n + 1}.</span> {e.question}</p>
-                          {e.questionTa && <p className="ml-4 text-xs text-ink-3">{e.questionTa}</p>}
-                          <p className="ml-4 mt-1 whitespace-pre-wrap break-words text-ink-2">{e.answer}</p>
+                          {/* question in blue, answer in green */}
+                          <p className="font-semibold text-[#8fb4ff]">{n + 1}. {e.question}</p>
+                          {e.questionTa && <p className="ml-4 text-xs text-[#8fb4ff]/80">{e.questionTa}</p>}
+                          {editing ? (
+                            <textarea
+                              className="input mt-1.5 min-h-[64px] text-sm text-[#7fdca6]"
+                              maxLength={1500}
+                              disabled={edit.isPending}
+                              aria-label={`Answer ${n + 1}`}
+                              value={editing.answers[n] ?? ''}
+                              onChange={(ev) => setDraft({ ...editing, answers: editing.answers.map((a, i) => (i === n ? ev.target.value : a)) })}
+                            />
+                          ) : (
+                            <p className="ml-4 mt-1.5 whitespace-pre-wrap break-words border-l-2 border-good pl-2.5 text-[#7fdca6]">
+                              <span className="font-semibold">Answer:</span> {e.answer}
+                            </p>
+                          )}
                         </li>
                       ))}
                     </ol>
                   )}
-                  {canDelete && (
-                    <div className="mt-3 flex justify-end">
+                  {editing && (
+                    <div className="mt-3">
+                      <label className="block">
+                        <span className="label">Summary</span>
+                        <textarea
+                          className="input min-h-[64px] text-sm"
+                          maxLength={2000}
+                          disabled={edit.isPending}
+                          value={editing.summary}
+                          onChange={(ev) => setDraft({ ...editing, summary: ev.target.value })}
+                        />
+                      </label>
+                      <p className="mt-2 text-[11px] text-ink-3">If you empty an answer, its question is taken out of the report.</p>
+                      <div className="mt-2 flex justify-end gap-2">
+                        <button type="button" className="btn-ghost px-2 py-1 text-xs" disabled={edit.isPending} onClick={() => setDraft(null)}>Cancel</button>
+                        <button
+                          type="button"
+                          className="btn-primary px-2.5 py-1 text-xs"
+                          disabled={edit.isPending || ![editing.summary, ...editing.answers].some((t) => t.trim())}
+                          onClick={() => edit.mutate(editing)}
+                        >
+                          {edit.isPending ? <Spinner size={13} /> : <Check size={13} />} Save changes
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {canChange && !editing && (
+                    <div className="mt-3 flex justify-end gap-1">
+                      <button
+                        type="button"
+                        className="btn-ghost px-2 py-1 text-xs"
+                        disabled={edit.isPending || remove.isPending}
+                        onClick={() => {
+                          if (draft && !window.confirm('You are editing another report. Leave those changes?')) return;
+                          setDraft({ id: r.id, summary: r.summary ?? '', answers: r.entries.map((e) => e.answer) });
+                        }}
+                      >
+                        <Pencil size={13} /> Edit report
+                      </button>
                       <button
                         type="button"
                         className="btn-ghost px-2 py-1 text-xs hover:text-bad"

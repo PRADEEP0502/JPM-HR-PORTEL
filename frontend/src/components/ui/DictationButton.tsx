@@ -93,8 +93,12 @@ const ISSUE_STEPS: Record<MicIssue, string[]> = {
  * shown while the person talks. Works in Chrome and Edge (desktop and Android). The browser's speech service
  * (Google, in Chrome) turns the voice into text; the portal never receives or stores audio.
  */
-export function DictationButton({ onText, stopToken, className }: {
+export function DictationButton({ onText, onInterim, hideText, stopToken, className }: {
   onText: (spoken: string, lang: DictationLang) => void;
+  /** The words being heard that are not final yet ('' when there are none), so a form can keep them when it is saved. */
+  onInterim?: (heard: string, lang: DictationLang) => void;
+  /** Do not show the words on the screen while the person talks. */
+  hideText?: boolean;
   /** Change this number to stop listening (for example when the note is saved). */
   stopToken?: number;
   className?: string;
@@ -110,6 +114,8 @@ export function DictationButton({ onText, stopToken, className }: {
   const wanted = useRef(false);
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
+  const onInterimRef = useRef(onInterim);
+  onInterimRef.current = onInterim;
 
   /**
    * Stops listening. A normal stop still lets the words just spoken arrive; with discard (the note was saved) they are
@@ -147,6 +153,7 @@ export function DictationButton({ onText, stopToken, className }: {
         else interim += piece[0].transcript;
       }
       setHeard(interim);
+      onInterimRef.current?.(interim, language);
     };
     r.onerror = (e) => {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -156,6 +163,7 @@ export function DictationButton({ onText, stopToken, className }: {
       else toast('error', ERRORS[e.error] ?? `Voice typing stopped (${e.error}).`);
     };
     r.onend = () => {
+      if (rec.current === r) onInterimRef.current?.('', language);
       // browsers end a session after a few quiet seconds: carry on while the person is still dictating
       if (wanted.current && rec.current === r) {
         quickEnds = Date.now() - lastStart < 1000 ? quickEnds + 1 : 0;
@@ -296,10 +304,10 @@ export function DictationButton({ onText, stopToken, className }: {
           <button type="button" className="btn-secondary px-2.5 py-1 text-xs" onClick={() => void begin(lang)}>Try again</button>
         </div>
       )}
-      {listening && heard && <p className="text-xs italic text-ink-3" aria-live="polite">{heard}…</p>}
+      {listening && heard && !hideText && <p className="text-xs italic text-ink-3" aria-live="polite">{heard}…</p>}
       {!listening && (
         <p className="text-[11px] text-ink-3">
-          Your voice is converted to text by the browser's speech service (Google, in Chrome). Check the text before saving.
+          Your voice is converted to text by the browser's speech service (Google, in Chrome).{!hideText && ' Check the text before saving.'}
         </p>
       )}
     </div>
