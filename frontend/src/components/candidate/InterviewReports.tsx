@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Check, ChevronDown, Download, FileText, Pencil, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Download, FileText, Maximize2, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useToast } from '../../lib/toast';
 import { fmtDateTime } from '../../lib/format';
 import type { InterviewReport } from '../../lib/types';
 import { Spinner } from '../ui/States';
+import { Modal } from '../ui/Modal';
 import { ReportSheet, SHEET_CSS, printSheet, type SheetCandidate } from './ReportSheet';
 
 /**
@@ -21,6 +22,12 @@ export function InterviewReports({ candidateId, candidate }: { candidateId: numb
   const { user, isAdmin } = useAuth();
   const [openId, setOpenId] = useState<number | null>(null);
   const sheetRef = useRef<HTMLElement>(null);
+  const fullRef = useRef<HTMLElement>(null);
+  const [fullId, setFullId] = useState<number | null>(null);
+  const pdfTitle = (r: InterviewReport) => `Interview report – ${candidate?.name ?? 'Candidate'}${r.round ? ` – ${r.round}` : ''}`;
+  const downloadPdf = (sheet: HTMLElement | null, r: InterviewReport) => {
+    if (!sheet || !printSheet(sheet, pdfTitle(r))) toast('error', 'The browser blocked the new window. Allow pop-ups for this site and try again.');
+  };
   const key = ['interview-reports', candidateId];
   const list = useQuery({ queryKey: key, queryFn: () => api.get<InterviewReport[]>(`/candidates/${candidateId}/interview-reports`) });
 
@@ -155,10 +162,14 @@ export function InterviewReports({ candidateId, candidate }: { candidateId: numb
                       <button
                         type="button"
                         className="btn-ghost px-2 py-1 text-xs"
-                        onClick={() => {
-                          const ok = sheetRef.current && printSheet(sheetRef.current, `Interview report – ${candidate?.name ?? 'Candidate'}${r.round ? ` – ${r.round}` : ''}`);
-                          if (!ok) toast('error', 'The browser blocked the new window. Allow pop-ups for this site and try again.');
-                        }}
+                        onClick={() => setFullId(r.id)}
+                      >
+                        <Maximize2 size={13} /> Full view
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ghost px-2 py-1 text-xs"
+                        onClick={() => downloadPdf(sheetRef.current, r)}
                       >
                         <Download size={13} /> Download PDF
                       </button>
@@ -191,6 +202,34 @@ export function InterviewReports({ candidateId, candidate }: { candidateId: numb
           );
         })}
       </ul>
+      {(() => {
+        const r = reports.find((x) => x.id === fullId);
+        return (
+          <Modal
+            open={!!r}
+            size="full"
+            title="Interview report"
+            description={candidate?.name}
+            onClose={() => setFullId(null)}
+            footer={r && (
+              <>
+                <button type="button" className="btn-ghost text-sm" onClick={() => setFullId(null)}>Close</button>
+                <button type="button" className="btn-primary text-sm" onClick={() => downloadPdf(fullRef.current, r)}>
+                  <Download size={14} /> Download PDF
+                </button>
+              </>
+            )}
+          >
+            {r && (
+              <div className="flex-1 rounded-xl bg-[#2a2b30] px-3 py-6 sm:px-8 sm:py-10">
+                <div className="mx-auto w-full max-w-[820px]">
+                  <ReportSheet ref={fullRef} report={r} candidate={candidate} />
+                </div>
+              </div>
+            )}
+          </Modal>
+        );
+      })()}
     </section>
   );
 }
