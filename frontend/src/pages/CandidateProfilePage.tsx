@@ -585,7 +585,7 @@ export default function CandidateProfilePage() {
 
           <InterviewQA candidateId={c.id} position={c.position} interviews={c.interviews ?? []} focus={qaFocus} onSaved={invalidate} />
 
-          <InterviewReports candidateId={c.id} />
+          <InterviewReports candidateId={c.id} candidate={{ name: c.fullName, code: c.candidateCode }} />
 
           <NotesPanel candidateId={c.id} notes={c.remarks} onChanged={invalidate} />
 

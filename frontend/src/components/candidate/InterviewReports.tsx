@@ -1,24 +1,26 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Check, ChevronDown, FileText, Pencil, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Download, FileText, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useToast } from '../../lib/toast';
 import { fmtDateTime } from '../../lib/format';
 import type { InterviewReport } from '../../lib/types';
 import { Spinner } from '../ui/States';
+import { ReportSheet, SHEET_CSS, printSheet, type SheetCandidate } from './ReportSheet';
 
 /**
  * The interview reports saved from the Q&A: each one is a short card (when, which round and post, who, how many
  * questions were answered, the summary). Click a report to open the questions and answers. Its author or an
  * administrator can correct the answers and the summary.
  */
-export function InterviewReports({ candidateId }: { candidateId: number }) {
+export function InterviewReports({ candidateId, candidate }: { candidateId: number; candidate?: SheetCandidate }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { user, isAdmin } = useAuth();
   const [openId, setOpenId] = useState<number | null>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const key = ['interview-reports', candidateId];
   const list = useQuery({ queryKey: key, queryFn: () => api.get<InterviewReport[]>(`/candidates/${candidateId}/interview-reports`) });
 
@@ -46,6 +48,7 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
   const reports = list.data ?? [];
   return (
     <section id="interview-reports" className="panel scroll-mt-6 p-5">
+      <style>{SHEET_CSS}</style>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold">
           <FileText size={16} className="text-ink-3" /> Interview reports
@@ -77,14 +80,14 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                 onClick={() => setOpenId(isOpen ? null : r.id)}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-ink">{heading}</span>
+                  <span className="block text-[13px] font-semibold uppercase tracking-[0.06em] text-ink">{heading}</span>
                   <span className="mt-0.5 block text-[11px] text-ink-3">
                     {r.interviewLabel ? `${r.interviewLabel} · ` : ''}
                     <span className="font-medium text-ink-2">{r.author}</span> · {fmtDateTime(r.createdAt)} · {r.answered} of {r.totalQuestions} answered
                   </span>
-                  {r.summary && (
-                    <span className={clsx('mt-1.5 block whitespace-pre-wrap break-words rounded-lg bg-raised px-2.5 py-1.5 text-xs text-ink-2', !isOpen && 'line-clamp-2')}>
-                      <strong className="text-ink">Summary:</strong> {r.summary}
+                  {r.summary && !isOpen && (
+                    <span className="mt-1.5 line-clamp-2 block whitespace-pre-wrap break-words rounded-lg bg-raised px-2.5 py-1.5 text-xs text-ink-2">
+                      <strong className="text-[10px] uppercase tracking-[0.08em] text-ink">Summary</strong> {r.summary}
                     </span>
                   )}
                   {!r.summary && !isOpen && <span className="mt-1 block text-[11px] text-ink-3">Click to see the questions and answers.</span>}
@@ -92,8 +95,9 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                 <ChevronDown size={15} className={clsx('mt-1 shrink-0 text-ink-3 transition', isOpen && 'rotate-180')} />
               </button>
               {isOpen && (
-                <div className="border-t border-line/50 px-3 pb-3 pt-2.5">
-                  {r.entries.length === 0 ? (
+                <div className="border-t border-line/50 px-3 pb-3 pt-3">
+                  {!editing && <ReportSheet ref={sheetRef} report={r} candidate={candidate} />}
+                  {editing && (r.entries.length === 0 ? (
                     <p className="text-xs text-ink-3">No questions were answered in this report.</p>
                   ) : (
                     <ol className="space-y-3">
@@ -119,7 +123,7 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                         </li>
                       ))}
                     </ol>
-                  )}
+                  ))}
                   {editing && (
                     <div className="mt-3">
                       <label className="block">
@@ -146,8 +150,19 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                       </div>
                     </div>
                   )}
-                  {canChange && !editing && (
-                    <div className="mt-3 flex justify-end gap-1">
+                  {!editing && (
+                    <div className="mt-3 flex flex-wrap justify-end gap-1">
+                      <button
+                        type="button"
+                        className="btn-ghost px-2 py-1 text-xs"
+                        onClick={() => {
+                          const ok = sheetRef.current && printSheet(sheetRef.current, `Interview report – ${candidate?.name ?? 'Candidate'}${r.round ? ` – ${r.round}` : ''}`);
+                          if (!ok) toast('error', 'The browser blocked the new window. Allow pop-ups for this site and try again.');
+                        }}
+                      >
+                        <Download size={13} /> Download PDF
+                      </button>
+                      {canChange && (<>
                       <button
                         type="button"
                         className="btn-ghost px-2 py-1 text-xs"
@@ -167,6 +182,7 @@ export function InterviewReports({ candidateId }: { candidateId: number }) {
                       >
                         <Trash2 size={13} /> Delete report
                       </button>
+                      </>)}
                     </div>
                   )}
                 </div>
