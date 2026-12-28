@@ -70,21 +70,23 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
   const openCard = useOpenOnClick();
   const [helpOpen, setHelpOpen] = useState(false);
   const helpId = `stage-help-${col.status}`;
+  const color = toneHex[applicationTone[col.status]];
+  // three layers: the heading tinted in the stage's colour, a darker well for the list, lighter cards on top
   return (
-    <section className="panel flex w-64 shrink-0 flex-col" aria-label={`${col.label}: ${col.count}`}>
-      <header className="border-b border-line px-3 py-2.5">
+    <section className="panel flex w-64 shrink-0 flex-col overflow-hidden" aria-label={`${col.label}: ${col.count}`}>
+      <header className="border-b border-line px-3 py-2.5" style={{ background: `${color}26`, boxShadow: `inset 0 3px 0 ${color}` }}>
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm font-semibold">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: toneHex[applicationTone[col.status]] }} aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden />
             {col.label}
           </span>
-          <Link to={`/candidates?applicationStatus=${col.status}`} className="rounded-md bg-raised px-2 py-0.5 text-xs tabular-nums text-ink-2 hover:text-ink" title="Open the full list">
+          <Link to={`/candidates?applicationStatus=${col.status}`} className="rounded-md bg-canvas/60 px-2 py-0.5 text-xs tabular-nums text-ink-2 hover:text-ink" title="Open the full list">
             {col.count}
           </Link>
         </div>
         <button
           type="button"
-          className="mt-1 inline-flex items-center gap-1 text-[11px] text-ink-3 transition hover:text-ink"
+          className="mt-1 inline-flex items-center gap-1 text-[11px] text-ink-2 transition hover:text-ink"
           aria-expanded={helpOpen}
           aria-controls={helpId}
           onClick={() => setHelpOpen((v) => !v)}
@@ -92,15 +94,15 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
           What is this? <ChevronDown size={12} className={clsx('transition', helpOpen && 'rotate-180')} />
         </button>
         {helpOpen && (
-          <p id={helpId} className="mt-1.5 rounded-lg bg-raised px-2.5 py-2 text-xs leading-relaxed text-ink-2">
+          <p id={helpId} className="mt-1.5 rounded-lg bg-canvas/60 px-2.5 py-2 text-xs leading-relaxed text-ink-2">
             {STATUS_HELP[col.status]}
           </p>
         )}
       </header>
-      <ul className="max-h-[65vh] flex-1 space-y-2 overflow-y-auto p-2">
+      <ul className="max-h-[65vh] flex-1 space-y-2 overflow-y-auto bg-canvas/70 p-2">
         {col.candidates.length === 0 && <li className="px-2 py-6 text-center text-xs text-ink-3">No candidates</li>}
         {col.candidates.map((c) => (
-          <li key={c.id} {...openCard(`/candidates/${c.id}`)} className="cursor-pointer rounded-xl border border-line/70 bg-card p-2.5 transition hover:border-line">
+          <li key={c.id} {...openCard(`/candidates/${c.id}`)} className="cursor-pointer rounded-xl border border-line bg-raised p-2.5 shadow-card transition hover:border-ink-3/50">
             <Link to={`/candidates/${c.id}`} className="block font-medium text-ink hover:underline">{c.fullName}</Link>
             <p className="text-[11px] text-ink-3">
               <span className="font-mono">{c.candidateCode}</span> · {c.departmentName ?? 'Unassigned'}
