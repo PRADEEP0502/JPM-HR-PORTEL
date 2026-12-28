@@ -60,7 +60,7 @@ export const VerifiedBadge = ({ status }: { status: VerificationStatus }) =>
 export const DetailsCompleteBadge = ({ complete }: { complete: boolean | null }) =>
   complete ? (
     <ListChecks size={14} className="shrink-0 text-good" aria-label="Details complete">
-      <title>Details complete (not yet a verification)</title>
+      <title>All details filled (not yet a verification)</title>
     </ListChecks>
   ) : null;
 
@@ -69,7 +69,9 @@ export const DetailsPill = ({ missing }: { missing: string[] }) =>
     <Pill tone="green">Details complete</Pill>
   ) : (
     <span title={`Missing: ${missing.join(', ')}`}>
-      <Pill tone="grey">Missing: {missing.join(', ')}</Pill>
+      <Pill tone="grey">
+        Missing: {missing.slice(0, 3).join(', ')}{missing.length > 3 ? ` +${missing.length - 3} more` : ''}
+      </Pill>
     </span>
   );
 
