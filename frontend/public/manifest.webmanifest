@@ -1,6 +1,6 @@
 {
-  "name": "JPM HR Portal",
-  "short_name": "HR Portal",
+  "name": "JPM HR PORTAL",
+  "short_name": "HR PORTAL",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

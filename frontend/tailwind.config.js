@@ -20,7 +20,9 @@ export default {
         aqua: { DEFAULT: '#1fb488', soft: 'rgba(31,180,136,0.15)' },
       },
       boxShadow: { card: '0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px -12px rgba(0,0,0,0.6)' },
+      transitionTimingFunction: { spring: 'cubic-bezier(.34,1.45,.64,1)' },
       keyframes: {
+        'icon-pop': { '0%': { transform: 'scale(.6) rotate(-12deg)' }, '60%': { transform: 'scale(1.25) rotate(4deg)' } },
         'nav-in': { from: { opacity: '0', transform: 'translateX(-8px)' } },
         'page-in': { from: { opacity: '0', transform: 'translateY(6px)' } },
         'fade-up': { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },
@@ -28,6 +30,7 @@ export default {
       // nav-in and page-in must not keep their end state ("both"/"forwards"): that would trap pop-ups under the header
       animation: {
         'fade-up': 'fade-up .35s ease-out both',
+        'icon-pop': 'icon-pop .45s ease-out',
         'nav-in': 'nav-in .3s ease-out backwards',
         'page-in': 'page-in .25s ease-out',
       },

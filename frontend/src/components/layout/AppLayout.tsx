@@ -67,7 +67,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <div className="flex items-center gap-3">
       <img src="/sidebar-logo.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
       <div className={clsx('leading-tight', FOLD, compact && FOLDED)}>
-        <div className="text-[15px] font-bold tracking-wide">JPM HR Portal</div>
+        <div className="text-[15px] font-bold tracking-[0.02em]">JPM HR PORTAL</div>
         <div className="text-[11px] text-ink-3">Recruitment</div>
       </div>
     </div>
@@ -100,11 +100,12 @@ function useCollapsed() {
 function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boolean; onClose: () => void }) {
   const { user, logout, isInterviewer } = useAuth();
   const [menu, setMenu] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
   const nav = isInterviewer ? INTERVIEWER_NAV : NAV;
   const { pathname } = useLocation();
   // Collapsing only applies on large screens; the phone drawer always shows the full menu.
   const fold = clsx(FOLD, collapsed && FOLDED);
-  // The white pill slides to the open page's item: every item is 44px high with a 4px gap.
+  // The green highlight slides to the open page's item: every item is 44px high with a 4px gap.
   const active = nav.findIndex(({ to, end }) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)));
   return (
     <>
@@ -122,19 +123,28 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
             <X size={16} />
           </button>
         </div>
-        <nav className="relative mt-8 flex flex-1 flex-col gap-1" aria-label="Main">
+        <nav className="relative mt-8 flex flex-1 flex-col gap-1" aria-label="Main" onMouseLeave={() => setHover(null)}>
+          {/* a soft highlight that follows the mouse */}
+          <span
+            aria-hidden
+            className={clsx('absolute inset-x-0 top-0 h-11 rounded-xl bg-raised transition-[transform,opacity] duration-200 ease-out', hover === null || hover === active ? 'opacity-0' : 'opacity-100')}
+            style={{ transform: `translateY(${(hover ?? Math.max(active, 0)) * 48}px)` }}
+          />
           {active >= 0 && (
             <span
               aria-hidden
-              className="absolute inset-x-0 top-0 h-11 rounded-xl bg-ink shadow transition-transform duration-300 ease-out"
+              className="absolute inset-x-0 top-0 h-11 rounded-xl bg-gradient-to-r from-[#3aa517]/35 to-[#3aa517]/5 ring-1 ring-inset ring-[#5cc93a]/25 transition-transform duration-500 ease-spring"
               style={{ transform: `translateY(${active * 48}px)` }}
-            />
+            >
+              <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-[#6fdc4b] shadow-[0_0_12px_2px_rgba(111,220,75,0.55)]" />
+            </span>
           )}
           {nav.map(({ to, label, icon: Icon, end }, i) => (
             <NavLink
               key={to}
               to={to}
               end={end}
+              onMouseEnter={() => setHover(i)}
               onClick={() => {
                 setMenu(false);
                 onClose();
@@ -146,12 +156,17 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
                 clsx(
                   'group relative flex h-11 shrink-0 animate-nav-in items-center gap-3 rounded-xl px-[17px] text-sm font-medium transition-colors duration-200',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50',
-                  isActive ? 'text-canvas' : 'text-ink-2 hover:bg-raised hover:text-ink',
+                  isActive ? 'text-white' : 'text-ink-2 hover:text-ink',
                 )
               }
             >
-              <Icon size={18} strokeWidth={1.9} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
-              <span className={fold}>{label}</span>
+              {/* the key restarts the little pop each time this item becomes the open page */}
+              <span key={i === active ? 'on' : 'off'} className={clsx('shrink-0', i === active && 'animate-icon-pop text-[#8be86b]')}>
+                <Icon size={18} strokeWidth={1.9} className="transition-transform duration-300 ease-spring group-hover:-rotate-6 group-hover:scale-125" />
+              </span>
+              <span className={fold}>
+                <span className="inline-block pr-1.5 transition-transform duration-300 ease-out group-hover:translate-x-1">{label}</span>
+              </span>
             </NavLink>
           ))}
         </nav>
@@ -171,14 +186,14 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
           )}
           <button
             onClick={() => setMenu((m) => !m)}
-            className="flex w-full items-center gap-3 overflow-hidden rounded-xl bg-ink px-2.5 py-2 text-canvas transition-colors hover:bg-white"
+            className="flex w-full items-center gap-3 overflow-hidden rounded-xl border border-line bg-card px-[9px] py-2 text-ink transition-colors duration-200 hover:border-[#5cc93a]/40 hover:bg-raised"
             aria-expanded={menu}
             title={collapsed ? user?.fullName : undefined}
           >
             <Avatar name={user?.fullName ?? '?'} size="sm" />
             <span className={clsx('min-w-0 flex-1 text-left', fold)}>
               <span className="block truncate text-sm font-semibold">{user?.fullName}</span>
-              <span className="block text-[11px] text-canvas/60">{labelOf(ROLES, user?.role)}</span>
+              <span className="block text-[11px] text-ink-3">{labelOf(ROLES, user?.role)}</span>
             </span>
             <ChevronDown size={16} className={clsx('shrink-0 transition duration-300', menu && 'rotate-180', collapsed && 'lg:opacity-0')} />
           </button>
@@ -257,7 +272,7 @@ function Header({ onMenu, collapsed, onToggleSidebar }: { onMenu: () => void; co
   useEffect(() => setQ(''), [location.pathname]);
   const section = location.pathname.split('/')[1];
   const isHome = section === '';
-  const title = isHome && isInterviewer ? 'My Interviews' : isHome ? `Hello, ${user?.fullName.split(' ')[0] ?? ''}` : section === 'candidates' && location.pathname.split('/')[2] ? 'Candidate Profile' : TITLES[section] ?? 'JPM HR Portal';
+  const title = isHome && isInterviewer ? 'My Interviews' : isHome ? `Hello, ${user?.fullName.split(' ')[0] ?? ''}` : section === 'candidates' && location.pathname.split('/')[2] ? 'Candidate Profile' : TITLES[section] ?? 'JPM HR PORTAL';
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

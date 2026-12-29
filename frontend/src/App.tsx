@@ -17,7 +17,7 @@ import RequirementsPage from './pages/RequirementsPage';
 
 export default function App() {
   const { user, loading, isInterviewer } = useAuth();
-  if (loading) return <LoadingBlock className="h-full" label="Starting JPM HR Portal…" />;
+  if (loading) return <LoadingBlock className="h-full" label="Starting JPM HR PORTAL…" />;
   if (!user) {
     return (
       <Routes>
