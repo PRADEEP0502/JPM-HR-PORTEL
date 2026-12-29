@@ -60,7 +60,7 @@ const TITLES: Record<string, string> = {
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
+      <img src="/sidebar-logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain" />
       <div className={clsx('leading-tight', compact && 'lg:hidden')}>
         <div className="text-[15px] font-bold tracking-wide">JPM HR Portal</div>
         <div className="text-[11px] text-ink-3">Recruitment</div>
