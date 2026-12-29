@@ -76,7 +76,7 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
     <section className="panel flex w-64 shrink-0 flex-col overflow-hidden" aria-label={`${col.label}: ${col.count}`}>
       <header className="border-b border-line px-3 py-2.5" style={{ background: `${color}26`, boxShadow: `inset 0 3px 0 ${color}` }}>
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-sm font-semibold">
+          <span className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.06em]">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden />
             {col.label}
           </span>

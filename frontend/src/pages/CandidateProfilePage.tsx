@@ -197,7 +197,7 @@ export default function CandidateProfilePage() {
           <div className="flex items-end gap-4">
             <span className="-mt-10 shrink-0 self-start rounded-full ring-4 ring-panel"><Avatar name={c.fullName} size="xl" /></span>
             <div className="pb-1">
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">{c.fullName} {c.source === 'DEMO' && <DemoTag />}</h2>
+              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold normal-case tracking-normal">{c.fullName} {c.source === 'DEMO' && <DemoTag />}</h2>
               <p className="text-sm text-ink-3">
                 <span className="font-mono">{c.candidateCode}</span> · {c.departmentName ?? (c.departmentRaw ? `${c.departmentRaw} (not configured)` : 'Unassigned')}{c.position ? ` – ${c.position}` : ''} · Applied {fmtDate(c.applicationDate)}
               </p>

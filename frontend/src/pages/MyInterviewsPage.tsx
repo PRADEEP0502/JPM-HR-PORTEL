@@ -83,7 +83,7 @@ function InterviewDetail({ item }: { item: AssignedInterview }) {
       <section className="panel p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold">{c?.fullName ?? i.candidateName}</h2>
+            <h2 className="text-xl font-semibold normal-case tracking-normal">{c?.fullName ?? i.candidateName}</h2>
             <p className="text-sm text-ink-3">
               <span className="font-mono">{c?.candidateCode}</span> · {c?.departmentName ?? 'No department'}
             </p>

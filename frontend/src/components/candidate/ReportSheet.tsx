@@ -9,7 +9,7 @@ import type { InterviewReport } from '../../lib/types';
 export const SHEET_CSS = `
 .rs{--rs-ink:#111113;--rs-muted:#6e6e73;--rs-line:#e5e5ea;--rs-q:#1d4ed8;--rs-a:#15803d;
   background:#fff;color:var(--rs-ink);border-radius:6px;padding:28px 28px 32px;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,"Noto Sans Tamil",sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Tamil",sans-serif;
   font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.18)}
 .rs *{box-sizing:border-box;margin:0}
 .rs h1,.rs h2,.rs h3,.rs .rs-k{text-transform:uppercase;letter-spacing:.08em}

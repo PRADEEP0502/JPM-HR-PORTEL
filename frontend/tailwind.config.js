@@ -3,7 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
+      // SF on Apple devices; Inter (the closest open look-alike, loaded in index.html) everywhere else
+      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', '"Segoe UI"', 'system-ui', 'Roboto', '"Noto Sans Tamil"', 'sans-serif'] },
       colors: {
         canvas: '#0e0f11',
         panel: '#16171a',
