@@ -16,8 +16,8 @@ export const SHEET_CSS = `
 .rs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--rs-ink)}
 .rs-brand{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--rs-muted)}
 .rs h1{font-size:19px;font-weight:700;letter-spacing:.06em;margin-top:4px}
-.rs-name{font-size:14px;font-weight:600;margin-top:6px}
-.rs-code{font-size:11px;color:var(--rs-muted);text-align:right;white-space:nowrap}
+.rs-name{font-size:15px;font-weight:600;margin-top:6px}
+.rs-code{font-size:11px;font-weight:500;color:var(--rs-muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid var(--rs-line);border-radius:4px;padding:2px 7px}
 .rs-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--rs-line)}
 .rs-k{display:block;font-size:9.5px;font-weight:600;color:var(--rs-muted)}
 .rs-v{display:block;font-size:12.5px;font-weight:500;margin-top:2px;overflow-wrap:anywhere}
@@ -28,10 +28,11 @@ export const SHEET_CSS = `
 .rs-qa>li:first-child{border-top:0;padding-top:2px}
 .rs-q{display:flex;gap:10px;font-weight:600;color:var(--rs-q)}
 .rs-n{flex:none;min-width:24px;font-size:11px;font-weight:700;letter-spacing:.04em;padding-top:1px}
-.rs-ta{margin:2px 0 0 34px;font-size:12px;color:var(--rs-q);opacity:.75}
+.rs-ta{margin:3px 0 0 34px;font-size:12px;line-height:1.5;color:var(--rs-muted)}
 .rs-a{margin:8px 0 0 34px;padding-left:10px;border-left:2px solid var(--rs-a);color:var(--rs-a);white-space:pre-wrap;overflow-wrap:anywhere}
 .rs-a .rs-k{color:var(--rs-a);margin-bottom:2px}
 .rs-empty{color:var(--rs-muted);font-size:12px}
+@media (max-width:520px){.rs{padding:20px 18px 24px}.rs-ta,.rs-a{margin-left:0}.rs-q{gap:8px}.rs h1{font-size:17px}}
 .rs-foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--rs-line);font-size:10px;color:var(--rs-muted);display:flex;justify-content:space-between;gap:12px}
 `;
 
