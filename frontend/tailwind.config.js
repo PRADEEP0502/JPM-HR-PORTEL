@@ -21,9 +21,16 @@ export default {
       },
       boxShadow: { card: '0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px -12px rgba(0,0,0,0.6)' },
       keyframes: {
+        'nav-in': { from: { opacity: '0', transform: 'translateX(-8px)' } },
+        'page-in': { from: { opacity: '0', transform: 'translateY(6px)' } },
         'fade-up': { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },
       },
-      animation: { 'fade-up': 'fade-up .35s ease-out both' },
+      // nav-in and page-in must not keep their end state ("both"/"forwards"): that would trap pop-ups under the header
+      animation: {
+        'fade-up': 'fade-up .35s ease-out both',
+        'nav-in': 'nav-in .3s ease-out backwards',
+        'page-in': 'page-in .25s ease-out',
+      },
     },
   },
   plugins: [],

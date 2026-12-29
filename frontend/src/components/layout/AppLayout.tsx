@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
@@ -27,6 +27,7 @@ import { api } from '../../lib/api';
 import { useDashboard, useNotifications } from '../../lib/queries';
 import { ROLES, fmtRelative, labelOf } from '../../lib/format';
 import { Avatar } from '../ui/Misc';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -57,11 +58,15 @@ const TITLES: Record<string, string> = {
   settings: 'Settings',
 };
 
+/** Text that fades and folds away when the desktop sidebar is closed, instead of vanishing at once. */
+const FOLD = 'overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out max-w-[200px]';
+const FOLDED = 'lg:max-w-0 lg:opacity-0';
+
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <img src="/sidebar-logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain" />
-      <div className={clsx('leading-tight', compact && 'lg:hidden')}>
+      <img src="/sidebar-logo.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
+      <div className={clsx('leading-tight', FOLD, compact && FOLDED)}>
         <div className="text-[15px] font-bold tracking-wide">JPM HR Portal</div>
         <div className="text-[11px] text-ink-3">Recruitment</div>
       </div>
@@ -96,49 +101,63 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
   const { user, logout, isInterviewer } = useAuth();
   const [menu, setMenu] = useState(false);
   const nav = isInterviewer ? INTERVIEWER_NAV : NAV;
+  const { pathname } = useLocation();
   // Collapsing only applies on large screens; the phone drawer always shows the full menu.
-  const small = collapsed ? 'lg:hidden' : undefined;
+  const fold = clsx(FOLD, collapsed && FOLDED);
+  // The white pill slides to the open page's item: every item is 44px high with a 4px gap.
+  const active = nav.findIndex(({ to, end }) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)));
   return (
     <>
-      <div className={clsx('fixed inset-0 z-30 bg-black/60 lg:hidden', open ? 'block' : 'hidden')} onClick={onClose} />
+      <div className={clsx('fixed inset-0 z-30 bg-black/60 transition-opacity duration-300 lg:hidden', open ? 'opacity-100' : 'pointer-events-none opacity-0')} onClick={onClose} />
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line/60 bg-canvas px-4 py-5 transition-[transform,width] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line/60 bg-canvas px-3 py-5 transition-[transform,width] duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
-          collapsed && 'lg:w-[76px] lg:px-3',
+          collapsed && 'lg:w-[77px]',
         )}
       >
-        <div className={clsx('flex items-center justify-between px-2', collapsed && 'lg:justify-center lg:px-0')}>
+        <div className="flex items-center justify-between px-1">
           <Logo compact={collapsed} />
           <button className="icon-btn h-8 w-8 lg:hidden" onClick={onClose} aria-label="Close menu">
             <X size={16} />
           </button>
         </div>
-        <nav className="mt-10 flex flex-1 flex-col gap-1.5" aria-label="Main">
-          {nav.map(({ to, label, icon: Icon, end }) => (
+        <nav className="relative mt-8 flex flex-1 flex-col gap-1" aria-label="Main">
+          {active >= 0 && (
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-11 rounded-xl bg-ink shadow transition-transform duration-300 ease-out"
+              style={{ transform: `translateY(${active * 48}px)` }}
+            />
+          )}
+          {nav.map(({ to, label, icon: Icon, end }, i) => (
             <NavLink
               key={to}
               to={to}
               end={end}
-              onClick={onClose}
+              onClick={() => {
+                setMenu(false);
+                onClose();
+              }}
               title={collapsed ? label : undefined}
               aria-label={collapsed ? label : undefined}
+              style={{ animationDelay: `${i * 35}ms` }}
               className={({ isActive }) =>
                 clsx(
-                  'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition',
-                  collapsed && 'lg:justify-center lg:px-0',
-                  isActive ? 'bg-ink text-canvas shadow' : 'text-ink-2 hover:bg-raised hover:text-ink',
+                  'group relative flex h-11 shrink-0 animate-nav-in items-center gap-3 rounded-xl px-[17px] text-sm font-medium transition-colors duration-200',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50',
+                  isActive ? 'text-canvas' : 'text-ink-2 hover:bg-raised hover:text-ink',
                 )
               }
             >
-              <Icon size={18} strokeWidth={1.9} className="shrink-0" />
-              <span className={clsx('truncate', small)}>{label}</span>
+              <Icon size={18} strokeWidth={1.9} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              <span className={fold}>{label}</span>
             </NavLink>
           ))}
         </nav>
         <div className="relative">
           {menu && (
-            <div className={clsx('absolute bottom-full left-0 z-10 mb-2 w-full rounded-xl border border-line bg-raised p-1 shadow-card', collapsed && 'lg:w-56')}>
+            <div className={clsx('absolute bottom-full left-0 z-10 mb-2 w-full animate-fade-up rounded-xl border border-line bg-raised p-1 shadow-card', collapsed && 'lg:w-56')}>
               <div className="px-3 py-2 text-xs text-ink-3">
                 Signed in as <span className="text-ink-2">{user?.username}</span>
               </div>
@@ -152,16 +171,16 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
           )}
           <button
             onClick={() => setMenu((m) => !m)}
-            className={clsx('flex w-full items-center gap-3 rounded-xl bg-ink px-2.5 py-2 text-canvas', collapsed && 'lg:justify-center lg:px-0')}
+            className="flex w-full items-center gap-3 overflow-hidden rounded-xl bg-ink px-2.5 py-2 text-canvas transition-colors hover:bg-white"
             aria-expanded={menu}
             title={collapsed ? user?.fullName : undefined}
           >
             <Avatar name={user?.fullName ?? '?'} size="sm" />
-            <span className={clsx('min-w-0 flex-1 text-left', small)}>
+            <span className={clsx('min-w-0 flex-1 text-left', fold)}>
               <span className="block truncate text-sm font-semibold">{user?.fullName}</span>
               <span className="block text-[11px] text-canvas/60">{labelOf(ROLES, user?.role)}</span>
             </span>
-            <ChevronDown size={16} className={clsx('transition', menu && 'rotate-180', small)} />
+            <ChevronDown size={16} className={clsx('shrink-0 transition duration-300', menu && 'rotate-180', collapsed && 'lg:opacity-0')} />
           </button>
         </div>
       </aside>
@@ -235,6 +254,7 @@ function Header({ onMenu, collapsed, onToggleSidebar }: { onMenu: () => void; co
   const navigate = useNavigate();
   const location = useLocation();
   const [q, setQ] = useState('');
+  useEffect(() => setQ(''), [location.pathname]);
   const section = location.pathname.split('/')[1];
   const isHome = section === '';
   const title = isHome && isInterviewer ? 'My Interviews' : isHome ? `Hello, ${user?.fullName.split(' ')[0] ?? ''}` : section === 'candidates' && location.pathname.split('/')[2] ? 'Candidate Profile' : TITLES[section] ?? 'JPM HR Portal';
@@ -301,14 +321,21 @@ export function AppLayout() {
   const [open, setOpen] = useState(false);
   const [collapsed, toggleCollapsed] = useCollapsed();
   const { isInterviewer } = useAuth();
+  const { pathname } = useLocation();
+  // each page opens at its top and starts fresh; the sidebar and header stay in place
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="flex min-h-full">
       <Sidebar open={open} collapsed={collapsed} onClose={() => setOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onMenu={() => setOpen(true)} collapsed={collapsed} onToggleSidebar={toggleCollapsed} />
         {!isInterviewer && <DemoBanner />}
-        <main className="flex-1 px-4 pb-10 pt-2 sm:px-6 lg:px-8">
-          <Outlet />
+        <main key={pathname} className="flex-1 animate-page-in px-4 pb-10 pt-2 sm:px-6 lg:px-8">
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

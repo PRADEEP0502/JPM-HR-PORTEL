@@ -5,11 +5,15 @@ interface Props {
   children: ReactNode;
 }
 
-class Boundary extends Component<Props, { error: Error | null }> {
+class Boundary extends Component<Props & { pathname: string }, { error: Error | null }> {
   state = { error: null as Error | null };
 
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+
+  componentDidUpdate(prev: { pathname: string }) {
+    if (this.state.error && prev.pathname !== this.props.pathname) this.setState({ error: null });
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -33,8 +37,11 @@ class Boundary extends Component<Props, { error: Error | null }> {
   }
 }
 
-/** Keeps a crash on one page from blanking the whole app; moving to another page tries again. */
+/**
+ * Keeps a crash on one page from blanking the whole app; moving to another page tries again. It must not be keyed by
+ * the path: that rebuilt everything inside it (sidebar, sign-in check) on every page change.
+ */
 export function ErrorBoundary({ children }: Props) {
   const { pathname } = useLocation();
-  return <Boundary key={pathname}>{children}</Boundary>;
+  return <Boundary pathname={pathname}>{children}</Boundary>;
 }
