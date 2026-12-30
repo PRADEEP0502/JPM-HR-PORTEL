@@ -154,7 +154,7 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
               style={{ animationDelay: `${i * 35}ms` }}
               className={({ isActive }) =>
                 clsx(
-                  'group relative flex h-11 shrink-0 animate-nav-in items-center gap-3 rounded-xl px-[17px] text-sm font-medium transition-colors duration-200',
+                  'group relative flex h-11 shrink-0 animate-nav-in items-center gap-3 rounded-xl px-[17px] text-[13px] font-medium uppercase tracking-[0.04em] transition-colors duration-200',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
                   isActive ? 'text-white' : 'text-ink-2 hover:text-ink',
                 )
