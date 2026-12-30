@@ -33,20 +33,20 @@ body {
   }
   .input {
     @apply w-full rounded-xl bg-raised border border-line px-3 py-2 text-sm text-ink placeholder:text-ink-3
-      outline-none transition focus:border-info focus:ring-2 focus:ring-info/30 disabled:opacity-60;
+      outline-none transition hover:border-ink-3/40 focus:border-brand/70 focus:ring-2 focus:ring-brand/25 disabled:opacity-60;
   }
   .label {
     @apply block text-xs font-medium text-ink-2 mb-1.5;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition
-      disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition duration-200 enabled:active:scale-[0.97]
+      disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50;
   }
   .btn-primary {
-    @apply btn bg-ink text-canvas hover:bg-white;
+    @apply btn bg-brand-deep text-white shadow-[0_6px_18px_-8px_rgba(92,201,58,0.7)] ring-1 ring-inset ring-white/10 hover:bg-[#2f8f14] hover:shadow-[0_8px_24px_-8px_rgba(92,201,58,0.95)];
   }
   .btn-secondary {
-    @apply btn bg-raised text-ink border border-line hover:bg-line;
+    @apply btn bg-raised text-ink border border-line hover:border-brand/40 hover:bg-line;
   }
   .btn-ghost {
     @apply btn text-ink-2 hover:bg-raised hover:text-ink;
@@ -56,10 +56,19 @@ body {
   }
   .icon-btn {
     @apply inline-flex h-10 w-10 items-center justify-center rounded-full bg-raised text-ink-2 border border-line
-      hover:text-ink hover:bg-line transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50;
+      hover:text-brand-light hover:border-brand/40 hover:bg-line transition duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50;
+  }
+  /* The open tab or chosen option: the same green glow as the sidebar. */
+  .tab-on {
+    @apply bg-gradient-to-r from-[#3aa517]/35 to-[#3aa517]/10 text-white shadow-[inset_0_0_0_1px_rgba(92,201,58,0.35)];
   }
   .th {
     @apply px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3 whitespace-nowrap;
+  }
+  /* sortable headings are buttons, which browsers do not capitalise by themselves */
+  .th button {
+    text-transform: inherit;
+    letter-spacing: inherit;
   }
   .td {
     @apply px-3 py-3 text-sm text-ink-2 whitespace-nowrap;
@@ -92,4 +101,27 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* A clickable table row lights up with a green edge, like the open item in the sidebar. */
+tbody tr.cursor-pointer {
+  transition: background-color 0.2s;
+}
+tbody tr.cursor-pointer > td:first-child {
+  transition: box-shadow 0.2s;
+}
+tbody tr.cursor-pointer:hover {
+  background-color: rgba(92, 201, 58, 0.05);
+}
+tbody tr.cursor-pointer:hover > td:first-child {
+  box-shadow: inset 3px 0 0 #5cc93a;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: #3aa517;
+}
+
+::selection {
+  background: rgba(92, 201, 58, 0.35);
 }

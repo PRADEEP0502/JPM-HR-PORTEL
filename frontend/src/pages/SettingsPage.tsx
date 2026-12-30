@@ -61,7 +61,7 @@ export default function SettingsPage() {
             <li key={t.key}>
               <button
                 onClick={() => setParams({ tab: t.key }, { replace: true })}
-                className={clsx('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition', tab === t.key ? 'bg-ink text-canvas' : 'text-ink-2 hover:bg-raised hover:text-ink')}
+                className={clsx('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition', tab === t.key ? 'tab-on' : 'text-ink-2 hover:bg-raised hover:text-ink')}
               >
                 <t.icon size={16} /> {t.label}
               </button>

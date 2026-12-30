@@ -37,7 +37,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
       <div
         ref={panel}
         className={clsx(
-          'relative animate-fade-up w-full flex flex-col panel bg-card sm:rounded-2xl',
+          'relative animate-pop-in w-full flex flex-col panel bg-card sm:rounded-2xl',
           size === 'full' ? 'h-[100dvh] rounded-none sm:h-full' : 'max-h-[92vh] rounded-b-none',
           size === 'md' && 'sm:max-w-lg',
           size === 'lg' && 'sm:max-w-2xl',

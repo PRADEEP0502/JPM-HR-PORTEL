@@ -265,7 +265,7 @@ export default function RequirementsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-info/15 text-info">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand/15 text-brand">
               <TrendingUp size={18} />
             </span>
             <h1 className="text-xl font-bold tracking-tight text-ink">Manpower Requirements</h1>
@@ -307,12 +307,12 @@ export default function RequirementsPage() {
       {/* Collapsible Add Requirement Form */}
       {showAddForm && (
         <form
-          className="panel animate-fade-up border-info/40 bg-panel/90 p-5 shadow-lg backdrop-blur"
+          className="panel animate-fade-up border-brand/40 bg-panel/90 p-5 shadow-lg backdrop-blur"
           onSubmit={submit}
         >
           <div className="mb-4 flex items-center justify-between border-b border-line/60 pb-3">
             <div className="flex items-center gap-2">
-              <Plus size={16} className="text-info" />
+              <Plus size={16} className="text-brand" />
               <h2 className="text-sm font-semibold text-ink">Create New Position Requirement</h2>
             </div>
             <span className="text-xs text-ink-3">Specify how many candidates are needed</span>
@@ -427,7 +427,7 @@ export default function RequirementsPage() {
               className={clsx(
                 'rounded-lg px-3 py-1 font-semibold transition',
                 filterStatus === 'ALL'
-                  ? 'bg-panel text-ink shadow-sm ring-1 ring-line/80'
+                  ? 'tab-on'
                   : 'text-ink-3 hover:text-ink'
               )}
             >
@@ -439,7 +439,7 @@ export default function RequirementsPage() {
               className={clsx(
                 'rounded-lg px-3 py-1 font-semibold transition',
                 filterStatus === 'OPEN'
-                  ? 'bg-panel text-warn shadow-sm ring-1 ring-warn/50'
+                  ? 'tab-on'
                   : 'text-ink-3 hover:text-ink'
               )}
             >
@@ -451,7 +451,7 @@ export default function RequirementsPage() {
               className={clsx(
                 'rounded-lg px-3 py-1 font-semibold transition',
                 filterStatus === 'PENDING'
-                  ? 'bg-panel text-violet shadow-sm ring-1 ring-violet/50'
+                  ? 'tab-on'
                   : 'text-ink-3 hover:text-ink'
               )}
             >
@@ -463,7 +463,7 @@ export default function RequirementsPage() {
               className={clsx(
                 'rounded-lg px-3 py-1 font-semibold transition',
                 filterStatus === 'FILLED'
-                  ? 'bg-panel text-good shadow-sm ring-1 ring-good/50'
+                  ? 'tab-on'
                   : 'text-ink-3 hover:text-ink'
               )}
             >
@@ -905,7 +905,7 @@ Hiring is paused until you resume it. Reason (optional):`, '');
             }}
             className={clsx(
               'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition',
-              isExpanded ? 'border-info/40 bg-info/15 text-info' : 'border-line bg-raised text-ink-2 hover:border-info/40 hover:text-ink'
+              isExpanded ? 'border-brand/40 bg-brand/15 text-brand' : 'border-line bg-raised text-ink-2 hover:border-brand/40 hover:text-ink'
             )}
           >
             <Users size={12} />
@@ -917,7 +917,7 @@ Hiring is paused until you resume it. Reason (optional):`, '');
         <td className="py-3.5 pl-3 pr-5 text-right" onClick={stop}>
           <div className="inline-flex items-center gap-1">
             <button
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-raised px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-info/50 hover:text-info"
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-raised px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-brand/50 hover:text-brand"
               title="Edit priority and required count"
               onClick={onEdit}
             >
@@ -964,7 +964,7 @@ Hiring is paused until you resume it. Reason (optional):`, '');
                 <span className="font-semibold text-ink-2">
                   Waiting candidates for {requirementTitle(r)} <span className="text-ink-3">({waiting})</span>
                 </span>
-                <Link to={`/candidates?${scopeLink}`} className="flex items-center gap-1 font-medium text-info hover:underline">
+                <Link to={`/candidates?${scopeLink}`} className="flex items-center gap-1 font-medium text-brand hover:underline">
                   Open in Candidates <ArrowUpRight size={12} />
                 </Link>
               </div>
@@ -991,7 +991,7 @@ Hiring is paused until you resume it. Reason (optional):`, '');
                     <CandidateGroup
                       title="Not rated yet"
                       note="Rate them to rank them"
-                      icon={<Users size={12} className="text-info" />}
+                      icon={<Users size={12} className="text-brand" />}
                       list={unratedList}
                       suggestedCount={0}
                       onStatusChange={onStatusChange}
@@ -1124,7 +1124,7 @@ function EditRequirementModal({ target: r, total, onClose }: { target: Requireme
                   'min-w-[56px] disabled:cursor-not-allowed disabled:opacity-50 rounded-xl px-3 py-2 text-xs font-bold ring-1 transition',
                   priority === p
                     ? clsx(PRIORITY_STYLE[p - 1] ?? 'bg-info/15 text-info ring-info/50', 'scale-105 ring-2')
-                    : 'bg-raised text-ink-2 ring-line hover:text-ink hover:ring-info/40'
+                    : 'bg-raised text-ink-2 ring-line hover:text-ink hover:ring-brand/40'
                 )}
               >
                 {ordinal(p)}
@@ -1255,7 +1255,7 @@ function CandidateMiniProfileCard({
       {...openCard(profile)}
       title={`Open ${c.fullName}'s profile`}
       className={clsx(
-        'relative cursor-pointer rounded-xl border bg-card p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50',
+        'relative cursor-pointer rounded-xl border bg-card p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
         suggested ? 'border-warn/50 ring-1 ring-warn/20' : 'border-line/70 hover:border-line'
       )}
     >
@@ -1271,7 +1271,7 @@ function CandidateMiniProfileCard({
             <Link
               to={profile}
               onClick={stop}
-              className="font-bold text-xs text-ink hover:text-info hover:underline line-clamp-1"
+              className="font-bold text-xs text-ink hover:text-brand hover:underline line-clamp-1"
               title={c.fullName}
             >
               {c.fullName}

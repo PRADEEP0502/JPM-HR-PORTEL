@@ -331,7 +331,7 @@ export default function SourceAnalyticsPage() {
                             <Link to={candidatesLink(s.source)} className="inline-flex items-center gap-2 font-medium hover:underline">
                               <span className="h-2.5 w-2.5 rounded-full" style={{ background: sourceColor(s.source) }} />
                               {s.source}
-                              {s.source === a.topSource && <span className="rounded bg-info/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#8fb4f5]">Top</span>}
+                              {s.source === a.topSource && <span className="rounded bg-brand/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brand-light">Top</span>}
                             </Link>
                           </td>
                           <NumCell n={s.applications} to={candidatesLink(s.source)} />
@@ -413,7 +413,7 @@ export default function SourceAnalyticsPage() {
                             >
                               <td className="td pl-5">
                                 <div className="flex items-center gap-2">
-                                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-info/10 text-info font-bold text-xs">
+                                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand font-bold text-xs">
                                     <Briefcase size={13} />
                                   </span>
                                   <div>
@@ -432,7 +432,7 @@ export default function SourceAnalyticsPage() {
                               <td className="td text-right font-bold text-ink tabular-nums">
                                 <Link
                                   to={candidatesLink(null, roleExtra)}
-                                  className="hover:underline hover:text-info"
+                                  className="hover:underline hover:text-brand"
                                   title={`View all ${r.totalApplications} applicants for ${r.position}`}
                                 >
                                   {fmtNumber(r.totalApplications)}
@@ -443,7 +443,7 @@ export default function SourceAnalyticsPage() {
                                 {r.topSource ? (
                                   <Link
                                     to={candidatesLink(r.topSource, roleExtra)}
-                                    className="inline-flex items-center gap-2 rounded-lg border border-line/80 bg-panel px-2.5 py-1 text-xs font-semibold hover:border-info/50 hover:bg-raised transition"
+                                    className="inline-flex items-center gap-2 rounded-lg border border-line/80 bg-panel px-2.5 py-1 text-xs font-semibold hover:border-brand/50 hover:bg-raised transition"
                                     title={`${r.topSource}: ${r.topSourceCount} of ${r.totalApplications} (${r.topSourceShare}%)`}
                                   >
                                     <span
@@ -454,7 +454,7 @@ export default function SourceAnalyticsPage() {
                                     <span className="text-good font-bold tabular-nums">
                                       {r.topSourceCount} apps
                                     </span>
-                                    <span className="rounded bg-info/15 px-1 py-0.2 text-[10px] text-[#8fb4f5] tabular-nums">
+                                    <span className="rounded bg-brand/15 px-1 py-0.2 text-[10px] text-brand-light tabular-nums">
                                       {r.topSourceShare}%
                                     </span>
                                   </Link>
@@ -490,7 +490,7 @@ export default function SourceAnalyticsPage() {
                                           className={clsx(
                                             'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] border transition',
                                             isTop
-                                              ? 'bg-raised border-line font-bold text-ink hover:border-info/50'
+                                              ? 'bg-raised border-line font-bold text-ink hover:border-brand/50'
                                               : 'bg-panel/60 border-line/50 text-ink-3 hover:text-ink hover:border-line'
                                           )}
                                           title={`${s}: ${count} applicant(s)`}

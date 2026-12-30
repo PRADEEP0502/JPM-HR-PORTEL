@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { BarChart3, Download, FileBarChart } from 'lucide-react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
-import { APPLICATION_STATUSES, CATEGORICAL, INTERVIEW_STATUSES, fmtDate, fmtDateTime } from '../lib/format';
+import { APPLICATION_STATUSES, INTERVIEW_STATUSES, fmtDate, fmtDateTime } from '../lib/format';
 import { useDepartmentLink } from '../lib/queries';
 import type { Report, ReportType } from '../lib/types';
 import { SectionTitle } from '../components/ui/Misc';
@@ -128,12 +128,12 @@ export default function ReportsPage() {
             <li key={rep.type}>
               <button
                 onClick={() => setParam({ type: rep.type })}
-                className={clsx('flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition', type === rep.type ? 'bg-ink text-canvas' : 'hover:bg-raised')}
+                className={clsx('flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition', type === rep.type ? 'tab-on' : 'hover:bg-raised')}
               >
                 <FileBarChart size={17} className="mt-0.5 shrink-0" />
                 <span>
                   <span className="block text-sm font-medium">{rep.label}</span>
-                  <span className={clsx('block text-xs', type === rep.type ? 'text-canvas/60' : 'text-ink-3')}>{rep.desc}</span>
+                  <span className={clsx('block text-xs', type === rep.type ? 'text-white/70' : 'text-ink-3')}>{rep.desc}</span>
                 </span>
               </button>
             </li>
@@ -185,13 +185,12 @@ export default function ReportsPage() {
                   }}
                 />
               ) : type === 'INTERVIEW_STATUS' || type === 'RATING_DISTRIBUTION' || type === 'STATUS' ? (
-                <VerticalBars data={r.chart.map((c) => ({ label: c.label, value: c.value }))} color={CATEGORICAL[0]} onSelect={(x) => go(barLink(type, x.label))} />
+                <VerticalBars data={r.chart.map((c) => ({ label: c.label, value: c.value }))} onSelect={(x) => go(barLink(type, x.label))} />
               ) : (
                 <>
                   {type !== 'DEPARTMENT' && <p className="mb-2 text-xs text-ink-3">{type === 'ACTIVITY' ? 'By action' : 'By department'}</p>}
                   <HorizontalBars
                     data={r.chart.map((c) => ({ label: c.label, value: c.value }))}
-                    color={CATEGORICAL[0]}
                     onSelect={type === 'ACTIVITY' ? (x) => go(activityLink(x.label, r.rows)) : (x) => go(departmentLink(x.label))}
                   />
                 </>

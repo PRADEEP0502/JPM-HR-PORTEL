@@ -219,7 +219,7 @@ export default function CandidatesPage() {
           </button>
         </div>
         {filters.ids && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-info/30 bg-info/10 px-3 py-2 text-sm">
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm">
             <span>
               Showing the {filters.ids.split(',').length} candidate{filters.ids.split(',').length === 1 ? '' : 's'}
               {params.get('idsLabel') ? <> with <strong>{params.get('idsLabel')}</strong></> : ' you picked'} from the activity report
@@ -271,7 +271,7 @@ export default function CandidatesPage() {
                     {c.joiningDate && (
                       <button
                         onClick={() => setJoiningDateTarget({ id: c.id, name: c.fullName, code: c.candidateCode, joiningDate: c.joiningDate })}
-                        className="inline-flex items-center gap-1 rounded bg-info/10 px-1.5 py-0.5 text-[11px] font-semibold text-info"
+                        className="inline-flex items-center gap-1 rounded bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand"
                         title="Click to change joining date"
                       >
                         <Calendar size={11} /> {c.applicationStatus === 'JOINED' ? 'Joined' : 'Joining'}: {fmtDate(c.joiningDate)}
@@ -364,17 +364,17 @@ export default function CandidatesPage() {
                         {c.joiningDate ? (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-raised/80 px-2 py-0.5 text-xs font-semibold text-ink hover:border-info/50 hover:bg-raised transition"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-raised/80 px-2 py-0.5 text-xs font-semibold text-ink hover:border-brand/50 hover:bg-raised transition"
                             title="Click to edit joining date"
                             onClick={() => setJoiningDateTarget({ id: c.id, name: c.fullName, code: c.candidateCode, joiningDate: c.joiningDate })}
                           >
-                            <Calendar size={12} className="text-info" />
+                            <Calendar size={12} className="text-brand" />
                             {fmtDate(c.joiningDate)}
                           </button>
                         ) : (
                           <button
                             type="button"
-                            className="text-xs text-ink-3/60 hover:text-info hover:underline"
+                            className="text-xs text-ink-3/60 hover:text-brand hover:underline"
                             title="Set joining date"
                             onClick={() => setJoiningDateTarget({ id: c.id, name: c.fullName, code: c.candidateCode, joiningDate: null })}
                           >
@@ -402,7 +402,7 @@ export default function CandidatesPage() {
                           return (
                             <div className="flex items-center justify-end gap-0.5">
                               <button
-                                className="btn-ghost p-2 enabled:hover:text-info"
+                                className="btn-ghost p-2 enabled:hover:text-brand"
                                 disabled={!!phoneIssue || call.starting === c.id}
                                 title={phoneIssue ?? `Call ${c.mobile}`}
                                 aria-label={`Call ${c.fullName}`}
@@ -420,7 +420,7 @@ export default function CandidatesPage() {
                                 <MessageCircle size={16} />
                               </button>
                               <button
-                                className="btn-ghost p-2 enabled:hover:text-info"
+                                className="btn-ghost p-2 enabled:hover:text-brand"
                                 disabled={!!emailIssue}
                                 title={emailIssue ?? `Email ${c.email}`}
                                 aria-label={`Email ${c.fullName}`}

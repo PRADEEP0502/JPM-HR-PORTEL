@@ -124,8 +124,8 @@ export default function CandidateProfilePage() {
     const el = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (!el) return;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el.classList.add('ring-2', 'ring-info/60');
-    const t = window.setTimeout(() => el.classList.remove('ring-2', 'ring-info/60'), 2000);
+    el.classList.add('ring-2', 'ring-brand/60');
+    const t = window.setTimeout(() => el.classList.remove('ring-2', 'ring-brand/60'), 2000);
     return () => window.clearTimeout(t);
   }, [loaded, hash]);
   const [editing, setEditing] = useState(false);
@@ -192,7 +192,7 @@ export default function CandidateProfilePage() {
       </Link>
 
       <section className="panel overflow-hidden">
-        <div className="h-20 bg-gradient-to-r from-info-card via-[#2b3a6b] to-panel" />
+        <div className="h-20 bg-gradient-to-r from-[#2b8412] via-[#1c3f16] to-panel" />
         <div className="flex flex-col gap-4 px-5 pb-5 md:flex-row md:items-end md:justify-between">
           <div className="flex items-end gap-4">
             <span className="-mt-10 shrink-0 self-start rounded-full ring-4 ring-panel"><Avatar name={c.fullName} size="xl" /></span>
@@ -211,7 +211,7 @@ export default function CandidateProfilePage() {
                 {c.joiningDate && (
                   <button
                     onClick={() => setJoiningDateTarget({ id: c.id, name: c.fullName, code: c.candidateCode, joiningDate: c.joiningDate })}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-info/40 bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info hover:bg-info/20 transition"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand hover:bg-brand/20 transition"
                     title="Click to edit joining date"
                   >
                     <Calendar size={12} />
@@ -313,7 +313,7 @@ export default function CandidateProfilePage() {
                 <span className="inline-flex flex-wrap items-center gap-x-2">
                   {c.currentLocation}
                   <a
-                    className="inline-flex items-center gap-1 text-xs text-info hover:underline"
+                    className="inline-flex items-center gap-1 text-xs text-brand hover:underline"
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.currentLocation)}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -373,14 +373,14 @@ export default function CandidateProfilePage() {
                 <div className="flex items-center gap-2">
                   {c.joiningDate ? (
                     <span className="font-semibold text-ink inline-flex items-center gap-1">
-                      <Calendar size={13} className="text-info" /> {fmtDate(c.joiningDate)}
+                      <Calendar size={13} className="text-brand" /> {fmtDate(c.joiningDate)}
                     </span>
                   ) : (
                     <span className="text-ink-3">Not set</span>
                   )}
                   <button
                     type="button"
-                    className="btn-ghost px-1.5 py-0.5 text-xs text-info hover:underline"
+                    className="btn-ghost px-1.5 py-0.5 text-xs text-brand hover:underline"
                     onClick={() => setJoiningDateTarget({ id: c.id, name: c.fullName, code: c.candidateCode, joiningDate: c.joiningDate })}
                   >
                     {c.joiningDate ? 'Change' : 'Set date'}
@@ -671,7 +671,7 @@ function HomeLocation({ c }: { c: CandidateDetail }) {
     return (
       <span className="text-[#f3c08a]">
         The map link could not be read.{' '}
-        <a className="text-info hover:underline" href={mapHref} target="_blank" rel="noopener noreferrer">Open it</a> and paste a pin link (Edit details).
+        <a className="text-brand hover:underline" href={mapHref} target="_blank" rel="noopener noreferrer">Open it</a> and paste a pin link (Edit details).
       </span>
     );
   }
@@ -685,11 +685,11 @@ function HomeLocation({ c }: { c: CandidateDetail }) {
         ) : (
           c.homeDistanceKm !== null && <strong className="tabular-nums">{fmtKm(c.homeDistanceKm)} in a straight line</strong>
         )}
-        <a className="inline-flex items-center gap-1 text-xs text-info hover:underline" href={mapHref} target="_blank" rel="noopener noreferrer">
+        <a className="inline-flex items-center gap-1 text-xs text-brand hover:underline" href={mapHref} target="_blank" rel="noopener noreferrer">
           <MapPin size={12} /> Home on map
         </a>
         {c.homeDirectionsUrl && (
-          <a className="inline-flex items-center gap-1 text-xs text-info hover:underline" href={c.homeDirectionsUrl} target="_blank" rel="noopener noreferrer">
+          <a className="inline-flex items-center gap-1 text-xs text-brand hover:underline" href={c.homeDirectionsUrl} target="_blank" rel="noopener noreferrer">
             <Navigation size={12} /> Directions
           </a>
         )}

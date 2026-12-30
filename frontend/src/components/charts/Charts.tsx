@@ -36,7 +36,7 @@ function TooltipBox({ active, payload, label }: TooltipProps<number, string>) {
     <div className="rounded-lg border border-line bg-raised px-3 py-2 text-xs shadow-card">
       <div className="text-ink-3">{name}</div>
       <div className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-ink">
-        <span className="h-2 w-2 rounded-full" style={{ background: (p.payload as Datum).color ?? p.color ?? '#3987e5' }} />
+        <span className="h-2 w-2 rounded-full" style={{ background: (p.payload as Datum).color ?? p.color ?? '#3aa517' }} />
         {fmtNumber(Number(p.value))}
       </div>
     </div>
@@ -70,7 +70,7 @@ function pick(onSelect?: (d: Datum) => void) {
   };
 }
 
-export function TrendArea({ data, color = '#3987e5', height = 240, onSelect }: { data: Datum[]; color?: string; height?: number; onSelect?: (d: Datum) => void }) {
+export function TrendArea({ data, color = '#3aa517', height = 240, onSelect }: { data: Datum[]; color?: string; height?: number; onSelect?: (d: Datum) => void }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart
@@ -94,7 +94,7 @@ export function TrendArea({ data, color = '#3987e5', height = 240, onSelect }: {
   );
 }
 
-export function VerticalBars({ data, height = 240, color = '#3987e5', onSelect }: { data: Datum[]; height?: number; color?: string; onSelect?: (d: Datum) => void }) {
+export function VerticalBars({ data, height = 240, color = '#3aa517', onSelect }: { data: Datum[]; height?: number; color?: string; onSelect?: (d: Datum) => void }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap="28%" {...pick(onSelect)}>
@@ -112,7 +112,7 @@ export function VerticalBars({ data, height = 240, color = '#3987e5', onSelect }
   );
 }
 
-export function HorizontalBars({ data, color = '#3987e5', onSelect }: { data: Datum[]; color?: string; onSelect?: (d: Datum) => void }) {
+export function HorizontalBars({ data, color = '#3aa517', onSelect }: { data: Datum[]; color?: string; onSelect?: (d: Datum) => void }) {
   const height = Math.max(160, data.length * 38 + 24);
   return (
     <ResponsiveContainer width="100%" height={height}>
@@ -220,8 +220,8 @@ export function WeekColumns({ data, height = 190, onSelect }: { data: Datum[]; h
       <BarChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }} barCategoryGap="38%" {...pick(onSelect)}>
         <defs>
           <linearGradient id="weekFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f2f2ef" stopOpacity={0.95} />
-            <stop offset="100%" stopColor="#f2f2ef" stopOpacity={0.15} />
+            <stop offset="0%" stopColor="#6fdc4b" stopOpacity={0.95} />
+            <stop offset="100%" stopColor="#3aa517" stopOpacity={0.2} />
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke={GRID} />

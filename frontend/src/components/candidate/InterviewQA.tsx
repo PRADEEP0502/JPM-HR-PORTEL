@@ -308,7 +308,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
                   <button
                     type="button"
                     className={clsx('flex w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left transition',
-                      on ? 'border-info bg-info/5' : 'border-line/60 bg-card')}
+                      on ? 'border-brand bg-brand/5' : 'border-line/60 bg-card')}
                     onClick={() => {
                       recent.current = [];
                       left.current = null;
@@ -336,7 +336,7 @@ export function InterviewQA({ candidateId, position, interviews, focus, onSaved 
             })}
           </ol>
 
-          <div className={clsx('mt-4 rounded-xl border px-3 py-2.5 transition', active === SUMMARY ? 'border-info bg-info/5' : 'border-line/60 bg-card')}>
+          <div className={clsx('mt-4 rounded-xl border px-3 py-2.5 transition', active === SUMMARY ? 'border-brand bg-brand/5' : 'border-line/60 bg-card')}>
             <label className="block">
               <span className="label">Summary of the interview (optional)</span>
               <textarea

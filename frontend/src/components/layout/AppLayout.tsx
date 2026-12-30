@@ -155,7 +155,7 @@ function Sidebar({ open, collapsed, onClose }: { open: boolean; collapsed: boole
               className={({ isActive }) =>
                 clsx(
                   'group relative flex h-11 shrink-0 animate-nav-in items-center gap-3 rounded-xl px-[17px] text-sm font-medium transition-colors duration-200',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/50',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
                   isActive ? 'text-white' : 'text-ink-2 hover:text-ink',
                 )
               }
@@ -233,7 +233,7 @@ function NotificationsMenu() {
         <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-raised shadow-card animate-fade-up">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="text-sm font-semibold">Notifications</span>
-            <button className="text-xs text-info hover:underline disabled:opacity-40" disabled={unread === 0 || markRead.isPending} onClick={() => markRead.mutate()}>
+            <button className="text-xs text-brand hover:underline disabled:opacity-40" disabled={unread === 0 || markRead.isPending} onClick={() => markRead.mutate()}>
               Mark all as read
             </button>
           </div>
@@ -248,7 +248,7 @@ function NotificationsMenu() {
                   }}
                   className="flex w-full gap-3 px-4 py-2.5 text-left hover:bg-line/60"
                 >
-                  <span className={clsx('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.unread ? (n.type === 'SYNC_FAILED' ? 'bg-bad' : 'bg-info') : 'bg-transparent')} />
+                  <span className={clsx('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.unread ? (n.type === 'SYNC_FAILED' ? 'bg-bad' : 'bg-brand') : 'bg-transparent')} />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-ink">{n.title}</span>
                     <span className="block whitespace-normal break-words text-xs leading-relaxed text-ink-2">{n.message}</span>

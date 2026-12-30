@@ -115,7 +115,7 @@ export function NotesPanel({ candidateId, notes, onChanged }: { candidateId: num
             const Icon = meta.icon;
             if (editingId === n.id) {
               return (
-                <li key={n.id} className="rounded-xl border border-info/40 bg-card p-3">
+                <li key={n.id} className="rounded-xl border border-brand/40 bg-card p-3">
                   <EditNote candidateId={candidateId} note={n} onDone={() => setEditingId(null)} onChanged={onChanged} />
                 </li>
               );
@@ -310,7 +310,7 @@ function FilterChip({ active, onClick, label }: { active: boolean; onClick: () =
       onClick={onClick}
       className={clsx(
         'rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 transition',
-        active ? 'bg-info/15 text-info ring-info/40' : 'text-ink-3 ring-line hover:text-ink'
+        active ? 'bg-brand/15 text-brand ring-brand/40' : 'text-ink-3 ring-line hover:text-ink'
       )}
     >
       {label}

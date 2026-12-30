@@ -104,7 +104,7 @@ function SummaryStrip({ d }: { d: Dashboard }) {
             <RingGauge value={t.ring} color={t.color!} />
           ) : (
             t.icon && (
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-raised text-ink-2 group-hover:text-ink">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-raised text-ink-2 transition duration-300 ease-spring group-hover:scale-110 group-hover:text-brand-light">
                 <t.icon size={20} />
               </span>
             )
@@ -361,7 +361,7 @@ function JoiningPanel({ d }: { d: Dashboard }) {
             onClick={() => setTab(t.key)}
             className={clsx(
               'rounded-full border px-3 py-1 text-xs font-semibold transition',
-              tab === t.key ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-2 hover:text-ink',
+              tab === t.key ? 'border-transparent tab-on' : 'border-line text-ink-2 hover:text-ink',
             )}
           >
             {t.label} <span className={clsx('ml-1 tabular-nums', tab !== t.key && t.tone)}>{t.count}</span>
@@ -483,7 +483,6 @@ function Analytics({ d }: { d: Dashboard }) {
         <SectionTitle title="Experience Distribution" subtitle="Click a bar to see those candidates" />
         <VerticalBars
           data={d.experience.map((x) => ({ label: x.label, value: x.count, key: x.key }))}
-          color={CATEGORICAL[0]}
           onSelect={(x) => navigate(`/candidates?experience=${x.key}`)}
         />
       </div>
@@ -603,7 +602,7 @@ function SyncCard() {
         </dl>
       )}
       {data.formUrl && (
-        <a href={data.formUrl} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex items-center gap-1 text-info hover:underline">
+        <a href={data.formUrl} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex items-center gap-1 text-brand hover:underline">
           <UserPlus size={14} /> Open application form
         </a>
       )}

@@ -528,7 +528,7 @@ export function RatingModal({ target, onClose }: { target: RatingTarget | null; 
                 onClick={() => setRating(n)}
                 className={clsx(
                   'rounded-lg border py-2 text-sm font-semibold tabular-nums transition-colors',
-                  rating === n ? 'border-info bg-info text-white' : 'border-line bg-raised text-ink-2 hover:border-info/60 hover:text-ink',
+                  rating === n ? 'border-brand bg-brand-deep text-white' : 'border-line bg-raised text-ink-2 hover:border-brand/60 hover:text-ink',
                 )}
               >
                 {n}

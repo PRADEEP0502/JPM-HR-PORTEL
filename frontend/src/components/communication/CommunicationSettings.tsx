@@ -39,7 +39,7 @@ export function CommunicationSettingsTab() {
               role="tab"
               aria-selected={p.purpose === current.purpose}
               onClick={() => setPurpose(p.purpose)}
-              className={clsx('rounded-lg border px-3 py-1.5 text-sm transition', p.purpose === current.purpose ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-2 hover:text-ink')}
+              className={clsx('rounded-lg border px-3 py-1.5 text-sm transition', p.purpose === current.purpose ? 'border-transparent tab-on' : 'border-line text-ink-2 hover:text-ink')}
             >
               {p.label}
             </button>
@@ -254,7 +254,7 @@ function TemplateEditor({ purpose, purposeLabel, channel, template, placeholders
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(placeholders).map(([key, desc]) => (
                 <button key={key} type="button" title={desc} onClick={() => insert(key)}
-                  className={clsx('rounded-md border px-2 py-0.5 font-mono text-[11px] transition hover:bg-line', required.includes(key) ? 'border-info/50 text-[#8fb4f5]' : 'border-line text-ink-2')}>
+                  className={clsx('rounded-md border px-2 py-0.5 font-mono text-[11px] transition hover:bg-line', required.includes(key) ? 'border-brand/50 text-brand-light' : 'border-line text-ink-2')}>
                   {`{{${key}}}`}
                 </button>
               ))}

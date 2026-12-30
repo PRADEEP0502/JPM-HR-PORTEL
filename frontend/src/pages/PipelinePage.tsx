@@ -102,7 +102,7 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
       <ul className="max-h-[65vh] flex-1 space-y-2 overflow-y-auto bg-canvas/70 p-2">
         {col.candidates.length === 0 && <li className="px-2 py-6 text-center text-xs text-ink-3">No candidates</li>}
         {col.candidates.map((c) => (
-          <li key={c.id} {...openCard(`/candidates/${c.id}`)} className="cursor-pointer rounded-xl border border-line bg-raised p-2.5 shadow-card transition hover:border-ink-3/50">
+          <li key={c.id} {...openCard(`/candidates/${c.id}`)} className="cursor-pointer rounded-xl border border-line bg-raised p-2.5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/50">
             <Link to={`/candidates/${c.id}`} className="block font-medium text-ink hover:underline">{c.fullName}</Link>
             <p className="text-[11px] text-ink-3">
               <span className="font-mono">{c.candidateCode}</span> · {c.departmentName ?? 'Unassigned'}
@@ -121,7 +121,7 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
             <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px] text-ink-3">
               <span>Applied {fmtDate(c.applicationDate)}</span>
               {c.joiningDate && (
-                <span className="font-medium text-info">
+                <span className="font-medium text-brand">
                   {c.applicationStatus === 'JOINED' ? 'Joined' : 'Joining'}: {fmtDate(c.joiningDate)}
                 </span>
               )}
@@ -130,7 +130,7 @@ function StageColumn({ col, onMove }: { col: PipelineColumn; onMove: (target: St
         ))}
         {col.count > col.candidates.length && (
           <li>
-            <Link to={`/candidates?applicationStatus=${col.status}`} className="block rounded-lg px-2 py-1.5 text-center text-xs text-info hover:underline">
+            <Link to={`/candidates?applicationStatus=${col.status}`} className="block rounded-lg px-2 py-1.5 text-center text-xs text-brand hover:underline">
               View all {col.count}
             </Link>
           </li>

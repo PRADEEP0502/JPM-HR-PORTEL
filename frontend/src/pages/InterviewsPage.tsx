@@ -71,7 +71,7 @@ export default function InterviewsPage() {
                   setScope(t.value);
                   setPage(0);
                 }}
-                className={clsx('rounded-lg px-3 py-1.5 text-sm font-medium transition', scope === t.value ? 'bg-ink text-canvas' : 'text-ink-2 hover:text-ink')}
+                className={clsx('rounded-lg px-3 py-1.5 text-sm font-medium transition', scope === t.value ? 'tab-on' : 'text-ink-2 hover:text-ink')}
               >
                 {t.label}
               </button>

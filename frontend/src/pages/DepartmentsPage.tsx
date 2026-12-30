@@ -166,7 +166,6 @@ export default function DepartmentsPage() {
             <div className="2xl:col-span-2">
               <HorizontalBars
                 data={summary.data!.chart.map((c) => ({ label: c.label, value: c.value }))}
-                color={CATEGORICAL[0]}
                 onSelect={(x) => {
                   const link = departmentLink(x.label);
                   if (link) navigate(link);

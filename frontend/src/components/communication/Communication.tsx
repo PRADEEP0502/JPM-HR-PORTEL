@@ -232,7 +232,7 @@ export function CommunicationPanel({ candidateId, interviewId, initialTab = 'wha
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={clsx('flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition', tab === t ? 'bg-ink text-canvas' : 'text-ink-2 hover:text-ink')}
+            className={clsx('flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition', tab === t ? 'tab-on' : 'text-ink-2 hover:text-ink')}
           >
             {t === 'whatsapp' ? <MessageCircle size={15} /> : <Mail size={15} />} {t === 'whatsapp' ? 'WhatsApp' : 'Email'}
             {(t === 'whatsapp' ? d.whatsapp.ready : d.email.ready) ? <CheckCircle2 size={13} className="text-good" /> : <XCircle size={13} className="opacity-60" />}
@@ -400,7 +400,7 @@ export function useCallAction() {
     >
       <div className="space-y-4">
         <p className="flex gap-2 text-sm text-ink-2">
-          <PhoneCall size={16} className="mt-0.5 shrink-0 text-info" /> Your phone app should open to dial {pending?.recipient}. After the call, record how it went.
+          <PhoneCall size={16} className="mt-0.5 shrink-0 text-brand" /> Your phone app should open to dial {pending?.recipient}. After the call, record how it went.
         </p>
         <Field label="Outcome">
           <select className="input" value={outcome} onChange={(e) => setOutcome(e.target.value as CallOutcome)}>

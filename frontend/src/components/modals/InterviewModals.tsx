@@ -613,7 +613,7 @@ export function InterviewStatusModal({ interview, onClose }: { interview: Interv
             {(['COMPLETED', 'RESCHEDULED', 'CANCELLED'] as Action[]).map((a) => (
               <label
                 key={a}
-                className={`cursor-pointer rounded-xl border px-3 py-2 text-center text-sm transition ${action === a ? 'border-info bg-info/15 text-ink' : 'border-line text-ink-2 hover:bg-raised'} ${a === 'COMPLETED' && isFuture ? 'pointer-events-none opacity-40' : ''}`}
+                className={`cursor-pointer rounded-xl border px-3 py-2 text-center text-sm transition ${action === a ? 'border-brand bg-brand/15 text-ink' : 'border-line text-ink-2 hover:bg-raised'} ${a === 'COMPLETED' && isFuture ? 'pointer-events-none opacity-40' : ''}`}
               >
                 <input type="radio" className="sr-only" name="interview-action" checked={action === a} onChange={() => setAction(a)} disabled={a === 'COMPLETED' && isFuture} />
                 {a === 'COMPLETED' ? 'Completed' : a === 'RESCHEDULED' ? 'Reschedule' : 'Cancel'}

@@ -266,8 +266,8 @@ function AadhaarVerifyModal({ open, candidateId, name, current, hasCopy, onClose
           <legend className="label">How was it checked?</legend>
           <div className="space-y-1.5">
             {METHODS.map((m) => (
-              <label key={m.value} className={clsx('flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition', method === m.value ? 'border-info/60 bg-info/10' : 'border-line hover:border-ink-3')}>
-                <input type="radio" name="aadhaar-method" className="mt-1 accent-[#3987e5]" checked={method === m.value} onChange={() => setMethod(m.value)} />
+              <label key={m.value} className={clsx('flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition', method === m.value ? 'border-brand/60 bg-brand/10' : 'border-line hover:border-ink-3')}>
+                <input type="radio" name="aadhaar-method" className="mt-1 accent-[#3aa517]" checked={method === m.value} onChange={() => setMethod(m.value)} />
                 <span>
                   <span className="block text-sm text-ink">{m.label}</span>
                   <span className="block text-xs text-ink-3">{m.hint}</span>
