@@ -293,7 +293,7 @@ function Header({ onMenu, collapsed, onToggleSidebar }: { onMenu: () => void; co
         {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
       </button>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl font-semibold sm:text-2xl">
+        <h1 className="truncate text-[15px] font-semibold tracking-[0.02em] sm:text-2xl sm:tracking-[0.05em]">
           {title} {isHome && <span aria-hidden>👋</span>}
         </h1>
         {isHome && !isInterviewer && <p className="hidden text-sm text-ink-3 sm:block">Here's what's happening in recruitment today.</p>}
